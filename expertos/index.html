@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPERTOS · La Sahuko Gastroteka</title>
+<meta name="claude:search" content="EXPERTOS es un juego sobre un plano claro de Valencia: cada jugador marca con una chincheta los restaurantes donde ha estado y la chincheta se ilumina. Suma un punto por local y cinco por los premiados por la crítica, en arroces, asadores, almuerzos y alta cocina. Una pestaña de ranking ordena a los jugadores por puntos, como un mapa de viajes con chinchetas convertido en competición.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF8F2,#141311);--ink:light-dark(#141414,#F3EFE7);--mut:light-dark(#6E685E,#A49E92);--line:light-dark(#E6DFD2,#2F2C27);--card:light-dark(#FFFFFF,#1D1B18);--o:light-dark(#FF6200,#FF7A1F);--night:var(--bg);--nl:var(--ink);--glow:var(--o);--disp:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;line-height:1.02;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+[hidden]{display:none!important}
+.podio .p,.tabla .pos,.cat .n{font-weight:800!important;letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--night);color:var(--nl)}
+.rail{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.rail a{color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end;padding:28px 0 24px}
+.hero h1{font-size:clamp(52px,9vw,112px);line-height:.88;letter-spacing:-.035em}
+.hero h1 span{color:var(--o)}
+.hero p{margin:14px 0 0;max-width:34em;color:var(--ink)}
+.yo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-top:2px solid var(--o)}
+.yo div{padding:12px 14px;border-right:1px solid var(--line)}.yo div:nth-child(3){border-right:0}
+.yo span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.yo b{display:block;font-family:var(--disp);font-weight:800;font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em}
+.yo b.on{color:var(--glow)}
+.yo .nivel{grid-column:1/-1;margin:0;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.yo .nivel b{display:inline;font:700 14px var(--disp);letter-spacing:0;color:var(--o)}
+.tabs{display:flex;gap:0;margin-top:6px;border-bottom:1px solid var(--ink)}
+.tabs a{padding:12px 18px 10px;text-decoration:none;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);border-bottom:3px solid transparent;min-height:44px;margin-bottom:-1px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--o)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="top">
+<div class="w">
+<div class="rail"><a href="../">← La Sahuko Gastroteka · Restaurantes Valencia</a><span>Temporada 2026·27</span></div>
+<div class="hero">
+<div>
+<h1>Exper<span>tos</span></h1>
+<p>Marca en el plano los locales donde has comido y su chincheta se enciende. Cada local suma 1 punto; los premiados por la crítica, 5. Quien más plano encienda, manda.</p>
+</div>
+<div class="yo" aria-live="polite">
+<div><span>Tus puntos</span><b id="m-pts" class="on">0</b></div>
+<div><span>Locales</span><b id="m-loc">0</b></div>
+<div><span>Insignias</span><b id="m-pos">0</b></div>
+<p class="nivel" id="m-nivel"></p>
+</div>
+</div>
+<nav class="tabs" aria-label="Secciones del juego"><a href="#mapa" id="t-mapa">Mi plano</a><a href="#ranking" id="t-ranking">Ranking</a><a href="#reglas" id="t-reglas">Reglas</a></nav>
+</div>
+</header>
+<p class="w aviso" id="aviso" hidden></p>
+
+<style>
+.aviso{margin:14px auto 0;padding:10px 14px;border:1px solid var(--o);font-size:14px}
+.band{padding:0 0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:14px 0}
+.seg{display:flex;flex-wrap:wrap}
+.seg button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);margin:0 -1px -1px 0}
+.seg button.on{border-color:var(--o);color:var(--o);box-shadow:inset 0 -2px 0 var(--o);position:relative;z-index:1}
+.seg button i{font-style:normal;font-size:13px;opacity:.75}
+.seg svg{width:24px;height:20px;flex:none}
+.mapa{position:relative;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+.mapa svg{display:block;touch-action:pan-y;cursor:grab}
+.mapa .mar{fill:color-mix(in srgb,var(--mut) 24%,var(--bg))}.mapa .parque{fill:color-mix(in srgb,var(--line) 62%,var(--bg))}
+.mapa .calle,.mapa .principal{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.mapa .calle{stroke:color-mix(in srgb,var(--line) 75%,var(--bg));stroke-width:.7}.mapa .principal{stroke:color-mix(in srgb,var(--mut) 42%,var(--bg));stroke-width:1.4}
+.mapa .rot{font:600 10px var(--disp);letter-spacing:.12em;text-transform:uppercase;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:3px;text-anchor:middle;pointer-events:none}
+.pin{cursor:pointer}
+.pin .ic{filter:grayscale(1);opacity:.45;transition:filter .35s,opacity .35s}
+.pin .halo{fill:var(--glow);opacity:0;transition:opacity .35s}
+.pin.on .ic{filter:none;opacity:1}
+.pin.on .halo{opacity:.22}
+.pin.on .ic{filter:drop-shadow(0 0 5px rgba(255,98,0,.85))}
+.pin.sel .ring{stroke:var(--nl);stroke-width:1.6;fill:none}
+.pin .ring{fill:none;stroke:none}
+.pin.flash .burst{animation:burst .9s ease-out}
+.burst{fill:none;stroke:var(--glow);stroke-width:2;opacity:0;vector-effect:non-scaling-stroke}
+@keyframes burst{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(2.6)}}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column}
+.zoom button{width:44px;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;margin-bottom:-1px}
+.ficha{position:absolute;left:10px;bottom:10px;width:min(340px,calc(100% - 20px));background:var(--card);color:var(--ink);border:1px solid var(--ink);padding:14px 16px 16px;border-top:2px solid var(--o);box-shadow:0 8px 30px #0008}
+.ficha h3{font-size:26px;padding-right:36px}
+.ficha p{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.ficha .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:22px}
+.marcar{margin-top:12px;width:100%;min-height:48px;border:1px solid var(--ink);background:none;color:var(--ink);font-weight:700;font-size:16px}
+.marcar.on{background:var(--o);border-color:var(--o);color:#000}
+.ley{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13px;color:var(--mut)}
+.nota{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+<main id="v-mapa">
+<section class="band" aria-labelledby="h-plano">
+<div class="w">
+<h2 id="h-plano" class="sr" style="position:absolute;left:-9999px">Tu plano</h2>
+<div class="bar">
+<div class="seg" id="filtros" role="group" aria-label="Qué chinchetas ver"></div>
+</div>
+<div class="mapa" id="mapa"><div class="zoom"><button type="button" data-z="1.8" aria-label="Acercar">+</button><button type="button" data-z="0.55" aria-label="Alejar">−</button><button type="button" data-z="0" aria-label="Ver todo el plano" style="font-size:13px">Todo</button></div>
+<div class="ficha" id="ficha" role="dialog" aria-labelledby="f-n" hidden></div>
+</div>
+<div class="ley" id="ley"></div>
+<p class="nota">Toca una chincheta para marcarla. Arrastra con dos dedos o usa + y − para acercarte. Plano: © colaboradores de OpenStreetMap.</p>
+</div>
+</section>
+
+<style>
+.prog{padding-block:36px 8px}
+.prog h2,.lista h2{font-size:clamp(32px,5vw,48px)}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin-top:18px;border-top:2px solid var(--ink)}
+.cat{padding:14px 16px 16px 0;border-bottom:1px solid var(--line)}
+.cat h3{display:flex;align-items:center;gap:10px;font-size:24px}
+.cat svg{width:30px;height:24px}
+.cat .n{font-family:var(--disp);font-size:40px;line-height:1;margin-top:6px}
+.cat .n small{font-family:var(--disp);font-size:15px;color:var(--mut)}
+.cat .t{height:8px;background:var(--line);margin-top:8px}.cat .t u{display:block;height:100%;background:var(--o);transition:width .5s}
+.cat p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+</style>
+<section class="w prog" aria-labelledby="h-prog">
+<h2 id="h-prog">Tu progreso</h2>
+<div class="cats" id="cats"></div>
+</section>
+
+<style>
+.lista{padding-block:28px 56px}
+.busca{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.busca input{flex:1 1 260px;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+.busca label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
+.busca input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--o)}
+.grupo h3{font-size:22px;margin:22px 0 6px;color:var(--mut)}
+.items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 24px}
+.items li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.items svg{width:28px;height:22px;flex:none}
+.items .tx{flex:1}
+.items .tx b{display:block;font-weight:600}
+.items .tx small{color:var(--mut);font-size:13px}
+.chk{flex:none;min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.chk.on{background:var(--o);border-color:var(--o);color:#000}
+.pts{font-size:12px;color:var(--mut);white-space:nowrap}
+</style>
+<section class="w lista" aria-labelledby="h-lista">
+<h2 id="h-lista">Todos los locales en juego</h2>
+<p style="margin:6px 0 0;color:var(--mut)">Los de El Saler y El Palmar quedan fuera del plano: se marcan aquí.</p>
+<div class="busca"><input type="search" id="q" placeholder="Busca un local o una calle" aria-label="Buscar local"><label><input type="checkbox" id="solo-pend"> Solo los que me faltan</label></div>
+<div id="lista"></div>
+</section>
+</main>
+
+<style>
+.rk{padding-block:36px 60px}
+.rk h2{font-size:clamp(40px,6vw,64px)}
+.rk>p{color:var(--mut);margin:8px 0 0;max-width:46em}
+.podio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 8px;align-items:end}
+.podio>div{border:1px solid var(--line);border-top:2px solid var(--ink);padding:16px}
+.podio>div:nth-child(1){min-height:200px;border-top:4px solid var(--o)}
+.podio>div:nth-child(2){min-height:170px}.podio>div:nth-child(3){min-height:150px}
+.podio .p{font-family:var(--disp);font-size:clamp(40px,7vw,72px);line-height:1}
+.podio .nm{font-weight:700;margin-top:6px}.podio small{color:var(--mut)}.podio>div:nth-child(1) .p{color:var(--o)}
+.tabla{width:100%;border-collapse:collapse;margin-top:16px}
+.tabla th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:8px 6px;border-bottom:2px solid var(--ink)}
+.tabla td{padding:12px 6px;border-bottom:1px solid var(--line)}
+.tabla .num{text-align:right;font-variant-numeric:tabular-nums}
+.tabla .pos{font-family:var(--disp);font-size:26px;width:3em}
+.tabla tr.me td{background:color-mix(in srgb,var(--o) 14%,transparent)}
+.tabla .ins{font-size:13px;color:var(--mut)}
+.vacio{padding:24px;border:1px dashed var(--line);margin-top:20px;color:var(--mut)}
+@media(max-width:600px){.podio{grid-template-columns:1fr}.podio>div{min-height:0!important}.tabla .h{display:none}}
+</style>
+<section class="w rk" id="v-ranking" hidden aria-labelledby="h-rk">
+<h2 id="h-rk">Ranking de expertos</h2>
+<p>1 punto por local y 5 por cada premiado de la crítica. Cada uno marca lo suyo y el juego confía en su palabra.</p>
+<div class="podio" id="podio"></div>
+<div id="rk-tabla"></div>
+</section>
+
+<style>
+.rg{padding-block:36px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.rg h2{font-size:clamp(40px,6vw,64px);grid-column:1/-1}
+.rg h3{font-size:26px;margin-bottom:6px}
+.rg p,.rg li{color:var(--mut);margin:0}
+.rg ul{padding-left:18px;margin:0}
+.niv{list-style:none;padding:0!important}.niv li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;color:var(--ink)}
+.ico{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--ink)}
+.ico svg{width:30px;height:24px}
+</style>
+<section class="w rg" id="v-reglas" hidden aria-labelledby="h-rg">
+<h2 id="h-rg">Cómo se juega</h2>
+<div><h3>Marca</h3><p>Toca una chincheta del plano, o un local de la lista, y pulsa «He estado aquí». Se enciende y suma. Si te equivocas, vuelve a pulsar para quitarla.</p></div>
+<div><h3>Puntúa</h3><div id="r-ico"></div></div>
+<div><h3>Sube de nivel</h3><ul class="niv" id="r-niv"></ul></div>
+<div><h3>Insignias</h3><p>Con 10 arroces, 5 asadores, 5 almuerzos o 3 premiados de la crítica ganas la insignia de esa categoría. Aparece junto a tu nombre en el ranking.</p></div>
+<div><h3>Dónde se guarda</h3><p>Tus marcas se quedan en este navegador y nadie más las ve. Si cambias de móvil o borras los datos del navegador, empiezas de cero.</p></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const CAT = {
+  arroz: {nom: 'Arroces', uno: 'Arrocería', ins: 'Arrocero', meta: 10, svg: '<path d="M-8.4-2.4H-10.6Q-12-2.4-12-1V1Q-12 2.4-10.6 2.4H-8.4A8.7 8.7 0 0 0 8.4 2.4H10.6Q12 2.4 12 1V-1Q12-2.4 10.6-2.4H8.4A8.7 8.7 0 0 0-8.4-2.4Z" style="fill:var(--ink)"/><circle r="6.2" style="fill:var(--o)"/><path d="M0-1.6V-4.6M1.5.8L4.1 2.3M-1.5.8L-4.1 2.3" style="fill:none;stroke:var(--bg);stroke-width:1.7;stroke-linecap:round"/>'},
+  carne: {nom: 'Asadores', uno: 'Asador', ins: 'Asador', meta: 5, svg: '<path d="M-9-1C-9-6-3-8.6 2.4-7.2C7.6-5.8 10.4-1.6 9.2 2.6C8 6.8 2.6 8.4-1.4 6.6C-3.6 5.6-4.6 3.8-6.4 3.4C-8 3-9 1.6-9-1Z" style="fill:var(--o);stroke:var(--ink);stroke-width:1.2"/><circle cx="1.6" cy="1.4" r="2.6" style="fill:var(--bg);stroke:var(--ink);stroke-width:1"/>'},
+  almuerzo: {nom: 'Almuerzos', uno: 'Almuerzo', ins: 'Almorzador', meta: 5, svg: '<g transform="rotate(-24)"><rect x="-11.4" y="-4.2" width="22.8" height="8.4" rx="4.2" style="fill:var(--o);stroke:var(--ink);stroke-width:1.2"/><path d="M-6.4-2.2l2.4 4.4M-1.2-2.2l2.4 4.4M4-2.2l2.4 4.4" style="stroke:var(--ink);stroke-width:1.4;stroke-linecap:round"/></g>'},
+  critica: {nom: 'Crítica', uno: 'Premiado por la crítica', ins: 'Crítico', meta: 3, svg: '<path d="M-4.6 7V1.6C-7.8 1.4-8.8-3.2-5.3-4.6-4.4-8.3 4.4-8.3 5.3-4.6 8.8-3.2 7.8 1.4 4.6 1.6V7ZM-4.6 4H4.6" transform="scale(1.15)" style="fill:var(--o);stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round"/>'}
+};
+const PTS = (l) => l.c === 'critica' ? 5 : 1;
+const NIV = [[0, 'Recién llegado'], [5, 'Comensal'], [15, 'Habitual'], [30, 'Gourmet'], [60, 'Experto'], [100, 'Leyenda']];
+const nivel = (p) => NIV.filter((n) => p >= n[0]).pop();
+const icono = (c, cls) => `<svg class="${cls || ''}" viewBox="-13 -10 26 20" aria-hidden="true">${CAT[c].svg}</svg>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const $ = (i) => document.getElementById(i);
+
+let L = [], PORID = new Map(), mios = new Set(), todos = new Map(), yoId = null, nombres = {}, filtro = '', elegido = null, listo = false, db = null, usr = null;
+
+// ----- puntos -----
+const puntuar = (ids) => { let p = 0, n = 0, c = {arroz: 0, carne: 0, almuerzo: 0, critica: 0}; ids.forEach((id) => { const l = PORID.get(id); if (l) { p += PTS(l); n++; c[l.c]++; } }); return {p, n, c}; };
+const insignias = (c) => Object.keys(CAT).filter((k) => c[k] >= CAT[k].meta).map((k) => CAT[k].ins);
+const ranking = () => {
+  const m = new Map(todos); if (yoId) m.set(yoId, [...mios]);
+  return [...m].map(([id, ids]) => ({id, ...puntuar(ids)})).filter((r) => r.n > 0 || r.id === yoId).sort((a, b) => b.p - a.p || b.n - a.n);
+};
+
+// ----- cabecera -----
+const cabecera = () => {
+  const s = puntuar(mios), r = ranking(), pos = r.findIndex((x) => x.id === yoId), nv = nivel(s.p), sig = NIV.find((n) => n[0] > s.p);
+  $('m-pts').textContent = s.p; $('m-loc').textContent = s.n; $('m-pos').textContent = insignias(s.c).length;
+  $('m-nivel').innerHTML = `Nivel <b>${esc(nv[1])}</b>${sig ? ` · te faltan ${sig[0] - s.p} para ${esc(sig[1])}` : ''}`;
+};
+
+// ----- progreso -----
+const progreso = () => {
+  const s = puntuar(mios);
+  $('cats').innerHTML = Object.keys(CAT).map((k) => { const tot = L.filter((l) => l.c === k).length, h = s.c[k];
+    return `<div class="cat"><h3>${icono(k)}${CAT[k].nom}</h3><div class="n">${h} <small>de ${tot} · ${k === 'critica' ? '5 puntos cada uno' : '1 punto cada uno'}</small></div><div class="t"><u style="width:${tot ? 100 * h / tot : 0}%"></u></div><p>${h >= CAT[k].meta ? 'Insignia «' + CAT[k].ins + '» conseguida' : 'Insignia «' + CAT[k].ins + '» con ' + CAT[k].meta}</p></div>`; }).join('');
+};
+
+// ----- lista -----
+const lista = () => {
+  const q = $('q').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), pend = $('solo-pend').checked;
+  const vis = L.filter((l) => (!q || (l.n + ' ' + (l.d || '') + ' ' + l.z).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q)) && (!pend || !mios.has(l.id)));
+  const g = d3.groups(vis, (l) => l.z).sort((a, b) => a[0].localeCompare(b[0], 'es'));
+  $('lista').innerHTML = g.length ? g.map(([z, ls]) => `<div class="grupo"><h3>${esc(z)}</h3><ul class="items">${ls.sort((a, b) => a.n.localeCompare(b.n, 'es')).map((l) => `<li>${icono(l.c)}<span class="tx"><b>${esc(l.n)}</b><small>${esc(CAT[l.c].uno)}${l.lat == null ? ' · fuera del plano' : ''}</small></span><span class="pts">+${PTS(l)}</span><button type="button" class="chk${mios.has(l.id) ? ' on' : ''}" data-id="${esc(l.id)}" aria-pressed="${mios.has(l.id)}" aria-label="${mios.has(l.id) ? 'Quitar marca de ' : 'He estado en '}${esc(l.n)}">${mios.has(l.id) ? '✓' : '+'}</button></li>`).join('')}</ul></div>`).join('') : '<p class="vacio">Ningún local coincide.</p>';
+};
+$('lista').addEventListener('click', (e) => { const b = e.target.closest('.chk'); if (b) alternar(b.dataset.id); });
+$('q').addEventListener('input', lista); $('solo-pend').addEventListener('change', lista);
+
+// ----- ranking -----
+const pintarRanking = () => {
+  const s = puntuar(mios);
+  $('podio').innerHTML = '';
+  $('rk-tabla').innerHTML = `<div class="vacio"><b>El ranking entre amigos llega pronto.</b><br>De momento tus marcas se guardan solo en este dispositivo. Llevas <b>${s.p}</b> ${s.p === 1 ? 'punto' : 'puntos'} en <b>${s.n}</b> ${s.n === 1 ? 'local' : 'locales'}, nivel ${esc(nivel(s.p)[1])}. Haz captura y mándala al grupo: que empiece el pique.</div>`;
+};
+
+// ----- reglas -----
+$('r-ico').innerHTML = Object.keys(CAT).map((k) => `<p class="ico">${icono(k)}${CAT[k].nom}: ${k === 'critica' ? '5 puntos' : '1 punto'}</p>`).join('');
+$('r-niv').innerHTML = NIV.map((n) => `<li><span>${n[1]}</span><span>${n[0]} puntos</span></li>`).join('');
+
+// ----- plano -----
+const M = {o: -0.4150, e: -0.3120, n: 39.5010, k: Math.cos(39.47 * Math.PI / 180), w: 1600}; M.s = M.w / ((M.e - M.o) * M.k);
+const ROT = [['Ciutat Vella', -.3765, 39.4752], ['Eixample', -.3668, 39.4672], ['Russafa', -.3735, 39.4612], ['Mestalla', -.3583, 39.4746], ['Benimaclet', -.3560, 39.4860], ['Campanar', -.3960, 39.4835], ['Patraix', -.3990, 39.4600], ['Extramurs', -.3878, 39.4722], ['Ayora', -.3437, 39.4652], ['Cabanyal', -.3300, 39.4700], ['Malva-rosa', -.3290, 39.4800]];
+let BASE = null, vista = d3.zoomIdentity, zm = null, svgSel = null, pinsSel = null, ancho = 0;
+const plano = () => {
+  const el = $('mapa'), W = el.clientWidth; if (!W || !BASE) return; ancho = W;
+  const A = BASE[0].alto, movil = W < 600, H = Math.round(W * A / M.w * (movil ? 1.15 : .8)), cub = Math.max(W / M.w, H / A);
+  const px = (lon, lat) => [(lon - M.o) * M.k * M.s * cub, (M.n - lat) * M.s * cub];
+  el.querySelector('svg')?.remove();
+  const svg = d3.select(el).insert('svg', ':first-child').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Plano de Valencia con las chinchetas de los locales en juego. La lista completa está más abajo.');
+  const g = svg.append('g'); g.selectAll('path').data(BASE).join('path').attr('class', (d) => d.capa).attr('d', (d) => d.d).attr('transform', `scale(${cub})`);
+  const rot = svg.append('g').selectAll('text').data(ROT.map((r) => ({t: r[0], p: px(r[1], r[2])}))).join('text').attr('class', 'rot').text((d) => d.t);
+  const pts = L.filter((l) => l.lat != null && (!filtro || l.c === filtro)).map((l) => ({l, p: px(l.lon, l.lat)})).sort((a, b) => (a.l.c === 'critica') - (b.l.c === 'critica'));
+  const pins = svg.append('g').selectAll('g').data(pts, (d) => d.l.id).join('g').attr('class', 'pin').attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => d.l.n);
+  pins.append('circle').attr('class', 'halo').attr('r', 15); pins.append('circle').attr('class', 'burst').attr('r', 12); pins.append('circle').attr('class', 'ring').attr('r', 15);
+  pins.append('g').attr('class', 'ic').html((d) => CAT[d.l.c].svg);
+  pins.on('click', (ev, d) => { ev.stopPropagation(); elegido = d.l.id; ficha(); estadoPins(); }).on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); elegido = d.l.id; ficha(); estadoPins(); } });
+  svgSel = svg; pinsSel = pins;
+  const pintar = () => { const s = (movil ? .82 : 1) * Math.min(1.7, 1 + (vista.k - 1) * .14);
+    g.attr('transform', vista); rot.attr('x', (d) => vista.apply(d.p)[0]).attr('y', (d) => vista.apply(d.p)[1]).style('display', vista.k > 3.5 ? 'none' : null);
+    pins.attr('transform', (d) => `translate(${vista.apply(d.p)}) scale(${s})`); };
+  zm = d3.zoom().scaleExtent([1, 12]).extent([[0, 0], [W, H]]).translateExtent([[0, 0], [M.w * cub, A * cub]])
+    .filter((ev) => ev.type === 'wheel' ? ev.ctrlKey || ev.metaKey : ev.type.startsWith('touch') ? ev.touches.length > 1 || vista.k > 1.05 : !ev.button)
+    .on('zoom', (ev) => { vista = ev.transform; svg.style('touch-action', vista.k > 1.05 ? 'none' : 'pan-y'); pintar(); });
+  zm.todo = () => d3.zoomIdentity.translate(0, Math.min(0, Math.max(H - A * cub, H / 2 - px(0, 39.4702)[1])));
+  svg.call(zm).on('dblclick.zoom', null).on('click', () => { elegido = null; ficha(); estadoPins(); });
+  svg.call(zm.transform, vista.k > 1 ? vista : zm.todo()); estadoPins();
+};
+const estadoPins = () => { pinsSel?.classed('on', (d) => mios.has(d.l.id)).classed('sel', (d) => d.l.id === elegido); };
+document.querySelectorAll('[data-z]').forEach((b) => b.addEventListener('click', () => { if (!zm) return; const f = +b.dataset.z; f ? svgSel.transition().duration(220).call(zm.scaleBy, f) : svgSel.transition().duration(220).call(zm.transform, zm.todo()); }));
+new ResizeObserver(() => { if ($('mapa').clientWidth !== ancho) { vista = d3.zoomIdentity; plano(); } }).observe($('mapa'));
+
+const ficha = () => {
+  const f = $('ficha'), l = PORID.get(elegido); f.hidden = !l; if (!l) return; const on = mios.has(l.id);
+  f.innerHTML = `<button type="button" class="x" aria-label="Cerrar">×</button><h3 id="f-n">${esc(l.n)}</h3><p>${esc(CAT[l.c].uno)}${l.pr ? ' · ' + esc(l.pr) : ''}</p><p>${esc([l.d, l.z].filter(Boolean).join(' · '))}</p>${l.m ? `<p><a href="${esc(l.m)}" target="_blank" rel="noopener">Ver en Google Maps</a></p>` : ''}<button type="button" class="marcar${on ? ' on' : ''}" aria-pressed="${on}">${on ? '✓ Estuve aquí · +' + PTS(l) : 'He estado aquí · +' + PTS(l) + (PTS(l) > 1 ? ' puntos' : ' punto')}</button>`;
+  f.querySelector('.x').onclick = () => { elegido = null; ficha(); estadoPins(); };
+  f.querySelector('.marcar').onclick = () => alternar(l.id);
+};
+
+// ----- filtros -----
+const filtros = () => {
+  const s = puntuar(mios);
+  $('filtros').innerHTML = `<button type="button" data-f="" class="${filtro ? '' : 'on'}" aria-pressed="${!filtro}">Todos <i>${s.n}/${L.length}</i></button>` + Object.keys(CAT).map((k) => `<button type="button" data-f="${k}" class="${filtro === k ? 'on' : ''}" aria-pressed="${filtro === k}">${icono(k)}${CAT[k].nom} <i>${s.c[k]}/${L.filter((l) => l.c === k).length}</i></button>`).join('');
+};
+$('filtros').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f; elegido = null; ficha(); filtros(); plano(); });
+$('ley').innerHTML = Object.keys(CAT).map((k) => `<span style="display:flex;align-items:center;gap:6px">${icono(k)}${CAT[k].uno}</span>`).join('') + '<span>Encendida: ya has estado</span>';
+$('ley').querySelectorAll('svg').forEach((s) => { s.style.width = '24px'; s.style.height = '20px'; });
+
+// ----- marcar y guardar -----
+let enVuelo = false, pendiente = false;
+const guardar = () => { try { localStorage.setItem('gastroteka-expertos', JSON.stringify([...mios].sort())); $('aviso').hidden = true; } catch { $('aviso').textContent = 'Este navegador no deja guardar tus marcas: se perderán al cerrar la página.'; $('aviso').hidden = false; } };
+const alternar = (id) => {
+  if (!listo) { $('aviso').textContent = 'Un momento: todavía se están cargando tus marcas.'; $('aviso').hidden = false; return; }
+  const on = !mios.has(id); on ? mios.add(id) : mios.delete(id);
+  refrescar();
+  if (on) pinsSel?.filter((d) => d.l.id === id).classed('flash', false).each(function () { void this.getBBox(); }).classed('flash', true);
+  guardar();
+};
+const refrescar = () => { cabecera(); progreso(); filtros(); estadoPins(); ficha(); lista(); if (!$('v-ranking').hidden) pintarRanking(); };
+
+// ----- pestañas -----
+const ruta = () => { const h = ['mapa', 'ranking', 'reglas'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'mapa';
+  $('v-mapa').hidden = h !== 'mapa'; $('v-ranking').hidden = h !== 'ranking'; $('v-reglas').hidden = h !== 'reglas';
+  ['mapa', 'ranking', 'reglas'].forEach((t) => { const a = $('t-' + t); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (h === 'ranking') pintarRanking(); if (h === 'mapa') plano(); };
+addEventListener('hashchange', ruta);
+
+// ----- arranque -----
+(async () => {
+  try { const [j, p] = await Promise.all([fetch('juego.json').then((r) => r.json()), fetch('plano.json').then((r) => r.json())]); L = j; BASE = p.rows; PORID = new Map(L.map((l) => [l.id, l])); }
+  catch { $('aviso').textContent = 'No se han podido cargar los locales.'; $('aviso').hidden = false; return; }
+  cabecera(); progreso(); filtros(); lista(); ruta();
+  const CLAVE = 'gastroteka-expertos';
+  try { const g = JSON.parse(localStorage.getItem(CLAVE) || '[]'); if (Array.isArray(g)) mios = new Set(g.filter((x) => typeof x === 'string' && PORID.has(x))); } catch {}
+  yoId = 'yo'; listo = true; refrescar();
+})();
+}
+</script>
+</body>
+</html>

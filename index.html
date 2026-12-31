@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Sahuko Gastroteka · Restaurantes Valencia</title>
+<meta name="description" content="186 sitios donde comer en Valencia, ordenados por momento, barrio y bolsillo. Con plano, planes, restaurante del día y un dado para los indecisos.">
+<meta property="og:title" content="La Sahuko Gastroteka">
+<meta property="og:description" content="¿Dónde comemos hoy? 186 sitios en Valencia, un plano, planes por momento y un dado para los indecisos.">
+<meta name="theme-color" content="#FBF8F2">
+<style>
+:root{color-scheme:light dark;--c0:#FF6200;--c1:#141414;--gr-o:#FF6200;--color-fg:#141414;--color-fg-muted:#6E685E;--color-bg:#FBF8F2;--color-panel:#FFFFFF;--color-border-line:#E6DFD2;--cds-chart-muted:#A9A498;--cds-chart-axis:#BDB7AA;--cds-text-secondary:#6E685E;--cds-surface-popover:#FFFFFF;--cds-border:#E6DFD2;--cds-radius:0px;--cds-font-size-caption:12px;--cds-font-size-body:15px;--cds-font-size-heading:17px;--cds-font-size-title:26px;--font-anthropic-sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--c0:#FF7A1F;--c1:#F3EFE7;--gr-o:#FF7A1F;--color-fg:#F3EFE7;--color-fg-muted:#A49E92;--color-bg:#141311;--color-panel:#1D1B18;--color-border-line:#2F2C27;--cds-chart-muted:#6B665D;--cds-chart-axis:#4A463F;--cds-text-secondary:#A49E92;--cds-surface-popover:#1D1B18;--cds-border:#2F2C27}}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:15px/1.5 var(--font-anthropic-sans)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 48px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="datos.js"></script>
+<script src="dash.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<meta name="dash-form" content="dashboard">
+<style>
+.gr{font-family:var(--font-anthropic-sans);color:var(--color-fg);font-size:var(--cds-font-size-body);line-height:1.45}
+.gr *{box-sizing:border-box}
+.gr-h1,.gr-h2{font-family:var(--font-anthropic-serif);font-weight:600;text-transform:uppercase;line-height:.94;margin:0;text-wrap:balance}
+.gr-h1{font-size:clamp(34px,10vw,96px)}
+.gr-h2{font-size:clamp(28px,5vw,44px)}
+.gr-lead{max-width:62ch;margin:18px 0 0;font-size:var(--cds-font-size-heading)}
+.gr-lead b,.gr-sub b{font-weight:600}
+.gr-m{margin:28px 0 0}
+.gr-mh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:10px}
+.gr-seg{display:flex}
+.gr-seg button,.gr-fu button{min-height:40px;padding:0 12px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);font:inherit;font-size:13px;cursor:pointer;border-radius:0}
+.gr-seg button+button{margin-left:-1px}
+.gr-seg button.on,.gr-fu button.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.gr-seg button:hover:not(.on),.gr-fu button:hover:not(.on){text-decoration:underline;text-decoration-color:var(--gr-o);text-underline-offset:4px}
+.gr-seg button:focus-visible,.gr-fu button:focus-visible{outline:2px solid var(--gr-o);outline-offset:2px;position:relative;z-index:1}
+.gr-map{position:relative;min-height:270px;border:1px solid var(--color-border-line);overflow:hidden}
+.gr-map svg{display:block;cursor:grab}
+.gr-map .mar{fill:color-mix(in srgb,var(--color-fg-muted) 24%,var(--color-bg))}
+.gr-map .parque{fill:color-mix(in srgb,var(--color-border-line) 62%,var(--color-bg))}
+.gr-map .calle,.gr-map .principal{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.gr-map .calle{stroke:color-mix(in srgb,var(--color-border-line) 75%,var(--color-bg));stroke-width:.7}
+.gr-map .principal{stroke:color-mix(in srgb,var(--color-fg-muted) 42%,var(--color-bg));stroke-width:1.5}
+.gr-map text{paint-order:stroke;stroke:var(--color-bg);stroke-width:4px;pointer-events:none;font-family:var(--font-anthropic-sans);font-weight:600}
+.gr-map .rot{font-size:11px;letter-spacing:.14em;text-transform:uppercase;fill:var(--color-fg-muted);text-anchor:middle}
+.gr-map .nom{font-size:12px;fill:var(--color-fg)}
+.gr-map .pt{stroke:var(--color-bg);stroke-width:1.5}
+.gr-map .p1{fill:var(--gr-o)}.gr-map .p2{fill:var(--color-fg)}.gr-map .p3{fill:var(--color-bg);stroke:var(--color-fg);stroke-width:1.6}
+.gr-map .sel{fill:none;stroke:var(--gr-o);stroke-width:3;pointer-events:none}
+.gr-fi{position:absolute;left:10px;bottom:10px;width:min(300px,calc(100% - 20px));background:var(--color-panel);border:1px solid var(--color-fg);padding:12px 40px 12px 14px}
+.gr-fi strong{display:block;font-weight:600;font-size:var(--cds-font-size-heading)}
+.gr-fi p{margin:4px 0 0;font-size:13px}
+.gr-fi p.m{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.gr-fi button{position:absolute;top:0;right:0;width:40px;height:40px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
+.gr-m figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.gr-ley{display:inline-flex;align-items:center;gap:6px}
+.gr-ley i{width:10px;height:10px;border-radius:50%;background:var(--gr-o)}.gr-ley .k2{background:var(--color-fg)}.gr-ley .k3{background:none;border:2px solid var(--color-fg)}
+.gr-fu{margin-top:14px;font-size:var(--cds-font-size-caption)}
+.gr-fu>span{display:block;letter-spacing:.1em;text-transform:uppercase;color:var(--color-fg-muted);margin-bottom:6px}
+.gr-fu>div{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:680px){.gr-fu>div{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.gr-fu button{flex:none}.gr-map .rot{font-size:9px;letter-spacing:.08em}}
+.gr-map .p4{fill:var(--gr-r);stroke:var(--color-bg);stroke-width:1.5}
+.gr-ley .k4,.gr .rb{background:var(--gr-r);border-radius:0;transform:rotate(45deg) scale(.85)}
+.gr .rb{display:inline-block;width:10px;height:10px;margin-right:8px}
+.gr-map .p5,.gr .gr-hat path{fill:var(--gr-o);stroke:var(--color-fg);stroke-width:1.4;stroke-linejoin:round}
+
+.gr .gr-hat{width:17px;height:17px;flex:none;vertical-align:-4px;margin-right:6px}
+.gr-ley .gr-hat{margin-right:0}
+
+.gr-nc .gr-hat{width:36px;height:36px;margin:0;align-self:start}
+.gr-nc small.g{color:var(--color-fg);font-weight:600}
+.gr-nc li>span:last-child{text-align:right;white-space:nowrap}
+.gr .gr-pa{width:26px;height:20px;flex:none;vertical-align:-5px;margin-right:7px}
+.gr .gr-pa .a{fill:var(--color-fg)}.gr .d{stroke:none}.gr-pa .d,.gr-map .d{fill:var(--gr-o)}.gr-pa .g,.gr-map .g,.gr-pa .h,.gr-map .h{fill:none;stroke:var(--color-bg);stroke-width:1.7;stroke-linecap:round}
+@media (max-width:680px){.gr-t td:last-child:not(.sq){font-size:12px}}
+.gr-ley .gr-pa{margin-right:0}.gr-seg .gr-pa{margin-block:-3px}
+.gr-seg button.on .gr-pa .a{fill:var(--color-bg)}
+.gr-map .pa .a{stroke:var(--color-bg);stroke-width:1.6}.gr-map .pa .a.p3{stroke:var(--color-fg)}
+.gr-map .pn .b{stroke:var(--color-fg);stroke-width:1.3}.gr-map .pn .b.p3{fill:var(--color-bg)}.gr-map .pn .s,.gr-pn .s{fill:none;stroke:var(--color-fg);stroke-width:1.4;stroke-linecap:round}.gr-pn .b{fill:var(--gr-o);stroke:var(--color-fg);stroke-width:1.2}
+.gr-fi.re{border-color:var(--gr-r)}
+.gr-z{display:block;width:100%;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.gr-z .t{display:flex;justify-content:space-between;gap:12px}
+.gr-z .t i{font-style:normal;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin-left:6px;white-space:nowrap}
+.gr-z .t b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gr-z .b{height:8px;margin-top:5px;background:var(--color-border-line)}
+.gr-z .b u{display:block;height:100%;background:var(--cds-chart-muted)}
+.gr-z.on .b u,.gr-z:hover .b u{background:var(--gr-o)}
+.gr-z:focus-visible,.gr-f :focus-visible,.gr a:focus-visible{outline:2px solid var(--gr-o);outline-offset:2px}
+.gr-tip{position:absolute;pointer-events:none;max-width:230px;padding:8px 10px;background:var(--cds-surface-popover);border:1px solid var(--cds-border);font-size:var(--cds-font-size-caption);box-shadow:var(--cds-shadow-popover);z-index:3}
+.gr-n{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.gr-n li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--color-border-line)}
+.gr-n .r{font-family:var(--font-anthropic-serif);font-weight:600;font-size:30px;line-height:1}
+.gr-n small,.gr-t small{display:block;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.gr a{color:inherit;text-decoration:underline;text-decoration-color:var(--gr-o);text-underline-offset:3px;text-decoration-thickness:1px}
+.gr-g{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 32px;border-top:1px solid var(--color-fg);padding:14px 0 26px}
+.gr-g h3{margin:0;font-size:var(--cds-font-size-body);font-weight:600}
+.gr-g h3 span{display:block;color:var(--gr-o);font-size:28px;line-height:1.1;letter-spacing:3px}
+.gr-g ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.gr-g li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border-line)}
+.gr-g li>span:first-child>a{font-weight:600}
+.gr-g .e{border:1px solid currentColor;padding:0 5px;margin-left:6px;font-size:11px;white-space:nowrap;display:inline-block}
+.gr-g small{display:block;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.gr-g .d{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gr-f{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:10px;margin:0 0 14px}
+.gr-f label{font-size:var(--cds-font-size-caption);letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);min-width:0}
+.gr-f select,.gr-f input{width:100%;margin-top:4px;height:40px;border-radius:0;font-size:16px;text-transform:none;letter-spacing:0}
+.gr-f input{padding:0 10px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);font-family:inherit}
+.gr-c{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 6px}
+.gr-t{width:100%;border-collapse:collapse;table-layout:fixed}
+.gr-t th{text-align:left;font-size:var(--cds-font-size-caption);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-fg-muted);padding:8px 10px 8px 0;border-bottom:1px solid var(--color-fg)}
+.gr-t td{padding:11px 10px 11px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top;overflow-wrap:anywhere}
+.gr-t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gr-t td:first-child>a,.gr-t td:first-child>span{font-weight:600}
+.gr-t .e{border:1px solid currentColor;padding:0 5px;margin-left:6px;font-size:11px;font-weight:500;white-space:nowrap;display:inline-block}
+.gr-t .sq{color:var(--gr-o);letter-spacing:2px;white-space:nowrap}
+.gr-t .w1{width:34%}.gr-t .w2{width:19%}.gr-t .wn{width:64px}.gr-t .wr{width:84px}.gr-t .wc{width:100px}.gr-t .wt{width:76px}
+@media (max-width:900px){.gr-g{grid-template-columns:minmax(0,1fr);gap:8px}.gr-g h3{display:flex;align-items:center;gap:10px}}
+@media (max-width:900px){.gr-f{grid-template-columns:1fr 1fr}.gr-f label:first-child{grid-column:1/-1}}
+@media (max-width:680px){.gr-g ol{grid-template-columns:minmax(0,1fr)}.gr-n{grid-template-columns:1fr}.gr-mh .gr-seg button{padding:0 9px}.gr-t .h{display:none}.gr-t .w1{width:auto}.gr-t .wn{width:48px}.gr-t .wc{width:92px}.gr-t .wt{width:58px}.gr-t td,.gr-t th{padding-right:6px}.gr-t td:nth-child(5),.gr-t th:nth-child(5){padding-right:12px}.gr-t th{letter-spacing:.02em}}
+@media print{.gr-f,.gr-mh{display:none}}
+
+.gr-hd{padding:6px 0 22px}
+.gr-brand{display:inline-flex;align-items:center;margin:0 0 10px;font-family:var(--font-anthropic-serif);font-weight:800;font-size:15px;line-height:1;text-transform:uppercase;letter-spacing:.02em;border:1px solid var(--color-fg)}
+.gr-brand,.gr-brand span{padding:6px 9px}
+.gr-brand{padding-right:0}.gr-brand span{margin-left:9px;background:var(--gr-o);color:#000}
+.gr-hr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px 28px}
+.gr .gr-xp{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:118px;text-decoration:none;color:var(--color-fg)}
+.gr-xp .e{display:grid;place-items:center;width:84px;height:84px;background:var(--gr-o);color:#000;font-family:var(--font-anthropic-serif);font-weight:800;font-size:52px;line-height:1;transition:transform .15s}
+.gr-xp .l{font-size:12px;line-height:1.25;text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.gr-xp:hover .e{transform:translateY(-2px)}
+.gr .gr-xp:focus-visible{outline:2px solid var(--gr-o);outline-offset:4px}
+@media(max-width:600px){.gr .gr-xp{width:84px}.gr-xp .e{width:60px;height:60px;font-size:36px}.gr-xp .l{font-size:10px}}
+.gr-tt{flex:1 1 auto;min-width:0}.gr-hr .gr-h1{overflow-wrap:anywhere}
+.gr-firma{margin:8px 0 0;font-size:13px;color:var(--color-fg-muted);letter-spacing:.02em}
+.gr-h1{font-size:clamp(30px,7.5vw,76px);letter-spacing:-.025em;font-weight:800}
+.gr-h1::after{content:".";color:var(--gr-o)}
+.gr-lead{font-size:clamp(16px,2vw,19px);max-width:58ch;margin-top:12px}
+.gr-lead b{color:var(--gr-o)}
+.gr-acs{border-top:1px solid var(--color-fg)}
+.gr-ac{border-bottom:1px solid var(--color-border-line)}
+.gr-ac>summary{display:grid;grid-template-columns:minmax(0,24em) minmax(0,1fr) 28px;gap:4px 24px;align-items:baseline;padding:15px 0;cursor:pointer;list-style:none}
+.gr-ac>summary::-webkit-details-marker{display:none}
+.gr-ac>summary::after{content:"+";font-family:var(--font-anthropic-serif);font-size:26px;line-height:1;color:var(--gr-o);text-align:right;align-self:center}
+.gr-ac[open]>summary::after{content:"−"}
+.gr-ac>summary:hover .t{color:var(--gr-o)}
+.gr-ac>summary:focus-visible{outline:2px solid var(--gr-o);outline-offset:2px}
+.gr-ac .t{font-family:var(--font-anthropic-serif);font-weight:700;text-transform:uppercase;font-size:clamp(17px,2.2vw,21px);line-height:1.1;letter-spacing:.02em}
+.gr-ac .s{color:var(--color-fg-muted);font-size:15px}
+.gr-ac .s b{color:var(--color-fg);font-weight:600}
+.gr-ac[open]{border-bottom-color:var(--color-fg)}
+.gr-ab{padding:4px 0 28px}
+.gr-ab>.gr-m{margin-top:0}
+.gr-dz{width:calc(50% - 8px);margin:0 auto 24px;padding:20px 22px 22px;border:1px solid var(--color-fg);border-radius:18px;display:grid;gap:14px}
+.gr-dz h2{margin:0;color:var(--color-fg);font-family:var(--font-anthropic-serif);font-weight:800;text-transform:uppercase;font-size:clamp(24px,3.2vw,34px);line-height:1;letter-spacing:-.01em}
+.gr-dz h2::after{content:'';display:block;width:36px;height:3px;background:var(--gr-o);margin-top:10px}
+.gr-dz-t p{margin:6px 0 0;color:var(--color-fg-muted);max-width:52ch}
+.gr-dz-j{display:grid;gap:14px}
+.gr-dz-row{display:flex;align-items:center;gap:20px;min-height:96px}
+.gr-dz-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gr-dz-f .k{font-size:12px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.gr-dz-f button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 8px;border:1px solid var(--color-border-line);border-radius:999px;background:none;color:var(--color-fg);font:inherit;font-size:13px;cursor:pointer}
+.gr-dz-f button.on{border-color:var(--gr-o);background:var(--gr-o);color:#000}
+.gr-dz-f button.on .gr-pa .a{fill:#000}.gr-dz-f button.on .gr-pa .d,.gr-dz-f button.on .gr-pn .b,.gr-dz-f button.on .gr-hat path{fill:#fff}
+.gr-dz-f .gr-pa{width:24px;height:18px}.gr-dz-f .gr-hat{width:16px;height:16px}
+.gr-dz-f button:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.gr-dado{flex:none;width:88px;height:88px;padding:0;border:0;background:var(--gr-o);cursor:pointer;display:grid;place-items:center;border-radius:14px;transition:transform .12s}
+.gr-dado:hover{transform:rotate(-6deg)}
+.gr-dado:focus-visible{outline:2px solid var(--color-fg);outline-offset:3px}
+.gr-dado svg{width:62px;height:62px}.gr-dado circle{fill:#000}
+.gr-dado.rueda{animation:gr-rueda .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes gr-rueda{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(.86)}100%{transform:rotate(360deg) scale(1)}}
+.gr-dz-r{min-width:0}
+.gr-dz-r .k{font-size:12px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em}
+.gr-dz-r h3{margin:2px 0 0;font-family:var(--font-anthropic-serif);font-weight:800;text-transform:uppercase;font-size:clamp(22px,3vw,30px);line-height:1.05;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gr-dz-r h3 a{color:inherit;text-decoration:none}
+.gr-dz-r p{margin:4px 0 0;color:var(--color-fg-muted);font-size:14px}
+.gr-dz-r p b{color:var(--gr-o);font-weight:700}
+.gr-dz-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gr-dz-b a,.gr-dz-b button{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;text-decoration:none;border-radius:0;cursor:pointer;background:none}
+.gr-dz-b a{border:1px solid var(--gr-o);color:var(--gr-o)}.gr-dz-b button{border:1px solid var(--color-fg);color:var(--color-fg)}
+@media(max-width:760px){.gr-dz{width:100%}.gr-dado{width:72px;height:72px}.gr-dado svg{width:50px;height:50px}}
+.gr-mf{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto}
+.gr-mh .gr-seg button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gr-seg button.on .gr-pn .s{stroke:var(--color-bg)}
+.gr-tx{max-width:62ch;margin:0 0 16px}
+.gr-mu{color:var(--color-fg-muted);font-size:14px}
+.gr-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--gr-o);color:var(--gr-o)!important;text-decoration:none!important;font-weight:600}
+.gr-btn:hover{background:var(--gr-o);color:var(--color-bg)!important}
+.gr-pt{display:flex;flex-wrap:wrap;margin-bottom:16px}
+.gr-pt button{min-height:42px;padding:0 14px;border:1px solid var(--color-border-line);background:none;color:var(--color-fg);font:inherit;font-size:14px;cursor:pointer;border-radius:0;margin:0 -1px -1px 0}
+.gr-pt button.on{border-color:var(--gr-o);color:var(--gr-o);box-shadow:inset 0 -2px 0 var(--gr-o);position:relative;z-index:1}
+.gr-pt button:focus-visible{outline:2px solid var(--gr-o);outline-offset:2px;position:relative;z-index:2}
+.gr-pl-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end;padding:0 0 12px;border-bottom:1px solid var(--color-fg)}
+.gr-pl-h h3{margin:0;font-family:var(--font-anthropic-serif);font-weight:600;text-transform:uppercase;font-size:clamp(24px,3.4vw,34px);line-height:1}
+.gr-pl-h p{margin:6px 0 0;color:var(--color-fg-muted);max-width:56ch}
+.gr-pl-h .cnt{font-size:13px}.gr-pl-h .cnt b{color:var(--gr-o)}
+.gr-pl-h button{min-height:40px;padding:0 14px;border:1px solid var(--color-fg);background:none;color:var(--color-fg);font:inherit;font-size:13px;cursor:pointer;border-radius:0}
+.gr-pl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;counter-reset:p}
+.gr-pl li{display:grid;grid-template-columns:26px 46px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--color-border-line);counter-increment:p}
+.gr-pl li::before{content:counter(p);font-size:13px;color:var(--color-fg-muted)}
+.gr-pl .r{font-family:var(--font-anthropic-serif);font-weight:600;font-size:24px;line-height:1;color:var(--gr-o)}
+.gr-pl .r small{display:block;font-family:var(--font-anthropic-sans);font-size:10px;color:var(--color-fg-muted)}
+.gr-pl li b{font-weight:600}
+.gr-pl li small{display:block;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.gr-pl li .c{white-space:nowrap;text-align:right}
+.gr-pl .vac{padding:14px 0;color:var(--color-fg-muted)}
+.gr-pp{margin-top:30px}
+.gr-h3p{margin:0 0 12px;font-family:var(--font-anthropic-serif);font-weight:600;text-transform:uppercase;font-size:20px}
+.gr-dd-c{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border:1px solid var(--color-border-line);border-top:2px solid var(--gr-o)}
+.gr-dd-a{padding:18px 20px 20px}
+.gr-dd-e{font-size:13px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.08em}
+.gr-dd-e b{color:var(--gr-o);font-weight:600;margin-right:10px}
+.gr-dd-c h2{margin:8px 0 0;font-family:var(--font-anthropic-serif);font-weight:600;text-transform:uppercase;font-size:clamp(34px,5.5vw,60px);line-height:.95;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gr-dd-c h2 .gr-pa{width:40px;height:30px}
+.gr-dd-c .gr-dd-p{margin:8px 0 0;color:var(--gr-o);font-weight:600}
+.gr-dd-o{margin:10px 0 0;color:var(--color-fg-muted);max-width:46ch}
+.gr-dd-btn{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gr-dd-btn a,.gr-dd-btn button{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;border-radius:0;background:none}
+.gr-dd-btn a{border:1px solid var(--gr-o);color:var(--gr-o)}
+.gr-dd-btn button{border:1px solid var(--color-fg);color:var(--color-fg)}
+.gr-dd-f{display:grid;grid-template-columns:1fr 1fr;border-left:1px solid var(--color-border-line)}
+.gr-dd-f div{padding:12px 16px;border-bottom:1px solid var(--color-border-line);border-right:1px solid var(--color-border-line)}
+.gr-dd-f div:nth-child(2n){border-right:0}
+.gr-dd-f span{display:block;font-size:12px;color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em}
+.gr-dd-f b{display:block;margin-top:3px;font-weight:600;line-height:1.25}
+.gr-dd-f .big{font-family:var(--font-anthropic-serif);font-weight:600;font-size:36px;line-height:1;color:var(--gr-o)}
+.gr-dd-f .w{grid-column:1/-1;border-right:0}
+.gr-dd-m{grid-column:1/-1;padding:10px 20px;border-top:1px solid var(--color-border-line);font-size:13px;color:var(--color-fg-muted)}
+.gr-dd-m b{color:var(--color-fg);font-weight:600}
+.gr-no p{max-width:75ch;color:var(--color-fg-muted);font-size:14px}
+.gr-n li{padding:10px 0}
+@media(max-width:760px){.gr-ac>summary{grid-template-columns:minmax(0,1fr) 28px}.gr-ac .s{grid-column:1;grid-row:2;font-size:14px}.gr-ac>summary::after{grid-row:1/3;grid-column:2}.gr-pl ol{grid-template-columns:1fr}.gr-pl-h{grid-template-columns:1fr}.gr-pl li{grid-template-columns:20px 42px minmax(0,1fr) auto}.gr-dd-c{grid-template-columns:1fr}.gr-dd-f{border-left:0;border-top:1px solid var(--color-border-line)}.gr-dd-f .big{font-size:30px}.gr-dd-a{padding:16px}.gr-dd-m{padding:10px 16px}}
+</style>
+<div class="gr">
+<header class="gr-hd">
+<div class="gr-hr"><div class="gr-tt"><h1 class="gr-h1" id="titulo">La Sahuko Gastroteka</h1><p class="gr-firma">Restaurantes Valencia</p></div><a class="gr-xp" href="expertos/" aria-label="Jugar a Expertos: compite contra otros expertos"><span class="e" aria-hidden="true">E</span><span class="l">Compite contra otros expertos</span></a></div>
+<p class="gr-lead"><b data-draw="k-total2" data-source="resumen" data-field="total" data-row="0">—</b> sitios donde comer en Valencia, ordenados por momento, barrio y bolsillo, para zanjar el eterno «¿y dónde vamos?» antes de que el grupo de WhatsApp pase de los 200 mensajes, y con un juego por si comer también es competir.</p>
+</header>
+<section class="gr-dz" id="donde-comemos-hoy" data-embeddable>
+<div class="gr-dz-t"><h2>¿Dónde comemos hoy?</h2><p>Tirad el dado y lo que salga es donde va el grupo a comer. Sin recursos, sin votaciones y sin «a mí me da igual».</p></div>
+<div class="gr-dz-j" data-draw="dado" data-source="bombo" aria-live="polite"></div>
+</section>
+<div class="gr-acs">
+<details class="gr-ac" id="plano" data-embeddable open>
+<summary><span class="t">Plano</span><span class="s"><b data-draw="s-plano" data-source="ubicacion" data-field="en_plano" data-row="0">—</b> locales repartidos por la ciudad. Filtra por nota, precio o arroces y toca uno.</span></summary>
+<div class="gr-ab">
+<figure class="gr-m">
+<div class="gr-mh">
+<div class="gr-mf">
+<div class="gr-seg" role="group" aria-label="Qué locales ver en el plano"><button type="button" data-ver="" class="on" aria-pressed="true">Todos</button><button type="button" data-ver="top" aria-pressed="false">4,6 o más</button><button type="button" data-ver="barato" aria-pressed="false">Hasta 20 €</button></div>
+<div class="gr-seg"><button type="button" data-arroz aria-pressed="false"><svg class="gr-pa" viewBox="-13 -10 26 20" aria-hidden="true"><path class="a" d="M-8.4-2.4H-10.6Q-12-2.4-12-1V1Q-12 2.4-10.6 2.4H-8.4A8.7 8.7 0 0 0 8.4 2.4H10.6Q12 2.4 12 1V-1Q12-2.4 10.6-2.4H8.4A8.7 8.7 0 0 0-8.4-2.4Z"/><path class="d" d="M-6.2 0a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0-12.4 0Z"/><path class="g" d="M0-1.6V-4.6M1.5.8L4.1 2.3M-1.5.8L-4.1 2.3"/><path class="h" d="M-2.7-2.1h.01M2.7-2.1h.01M0 3.5h.01"/></svg>Arroces</button><button type="button" data-almuerzo aria-pressed="false"><svg class="gr-pa gr-pn" viewBox="-13 -10 26 20" aria-hidden="true"><g transform="rotate(-24)"><path class="b" d="M-7.2-4.2H7.2A4.2 4.2 0 0 1 7.2 4.2H-7.2A4.2 4.2 0 0 1-7.2-4.2Z"/><path class="s" d="M-6.4-2.2l2.4 4.4M-1.2-2.2l2.4 4.4M4-2.2l2.4 4.4"/></g></svg>Almuerzos</button></div>
+<div class="gr-seg"><button type="button" data-criticos class="on" aria-pressed="true"><svg class="gr-hat" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-4.6 7V1.6C-7.8 1.4-8.8-3.2-5.3-4.6-4.4-8.3 4.4-8.3 5.3-4.6 8.8-3.2 7.8 1.4 4.6 1.6V7ZM-4.6 4H4.6"/></svg>Críticos</button></div>
+</div>
+<div class="gr-seg" role="group" aria-label="Zoom"><button type="button" data-zoom="1.8" aria-label="Acercar">+</button><button type="button" data-zoom="0.5555" aria-label="Alejar">−</button><button type="button" data-zoom="0">Ver todo</button></div>
+</div>
+<div class="gr-map" data-draw="plano" data-source="guia plano"></div>
+<figcaption>
+<span class="gr-ley"><i class="k1"></i>4,6 o más en Google</span><span class="gr-ley"><i class="k3"></i>Menos de 4,6</span><span class="gr-ley"><svg class="gr-hat" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-4.6 7V1.6C-7.8 1.4-8.8-3.2-5.3-4.6-4.4-8.3 4.4-8.3 5.3-4.6 8.8-3.2 7.8 1.4 4.6 1.6V7ZM-4.6 4H4.6"/></svg>Premiado por la crítica</span><span class="gr-ley"><svg class="gr-pa" viewBox="-13 -10 26 20" aria-hidden="true"><path class="a" d="M-8.4-2.4H-10.6Q-12-2.4-12-1V1Q-12 2.4-10.6 2.4H-8.4A8.7 8.7 0 0 0 8.4 2.4H10.6Q12 2.4 12 1V-1Q12-2.4 10.6-2.4H8.4A8.7 8.7 0 0 0-8.4-2.4Z"/><path class="d" d="M-6.2 0a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0-12.4 0Z"/><path class="g" d="M0-1.6V-4.6M1.5.8L4.1 2.3M-1.5.8L-4.1 2.3"/><path class="h" d="M-2.7-2.1h.01M2.7-2.1h.01M0 3.5h.01"/></svg>Especialidad en arroces</span><span class="gr-ley"><svg class="gr-pa gr-pn" viewBox="-13 -10 26 20" aria-hidden="true"><g transform="rotate(-24)"><path class="b" d="M-7.2-4.2H7.2A4.2 4.2 0 0 1 7.2 4.2H-7.2A4.2 4.2 0 0 1-7.2-4.2Z"/><path class="s" d="M-6.4-2.2l2.4 4.4M-1.2-2.2l2.4 4.4M4-2.2l2.4 4.4"/></g></svg>Almuerzos</span>
+<span><b data-draw="en-plano" data-source="ubicacion" data-field="en_plano" data-row="0">—</b> locales en el plano. Los premiados por la crítica llevan el gorro. En los de arroz, el color del borde indica la nota; el pan de los almuerzos va en naranja si tiene un 4,6 o más. Toca un punto para ver su ficha.</span>
+</figcaption>
+<div class="gr-fu"><span>Fuera del plano</span><div data-draw="fuera" data-source="fuera"></div></div>
+</figure>
+</div>
+</details>
+<details class="gr-ac" id="restaurante-del-dia" data-embeddable>
+<summary><span class="t">Restaurante del día</span><span class="s"><span data-draw="s-dia" data-source="del-dia">—</span></span></summary>
+<div class="gr-ab">
+<div data-draw="dia" data-source="del-dia"></div>
+</div>
+</details>
+<details class="gr-ac" id="planes" data-embeddable>
+<summary><span class="t">Planes</span><span class="s">Almuerzos, arroces, asadores, italianos, asiáticos, alta cocina y por precio.</span></summary>
+<div class="gr-ab">
+<div class="gr-pt" role="group" aria-label="Elige un plan"><button type="button" data-plan="almuerzos" class="on" aria-pressed="true">Almuerzos</button><button type="button" data-plan="arroces" aria-pressed="false">Arroces</button><button type="button" data-plan="asadores" aria-pressed="false">Asadores</button><button type="button" data-plan="italianos" aria-pressed="false">Italianos</button><button type="button" data-plan="asiaticos" aria-pressed="false">Asiáticos</button><button type="button" data-plan="critica" aria-pressed="false">Avalados por la crítica</button></div>
+<div class="gr-pl" data-draw="plan" data-source="planes" aria-live="polite"></div>
+<div class="gr-pp" id="por-precio">
+<div class="gr-pp" id="por-precio">
+<h3 class="gr-h3p">Por precio</h3>
+
+<div class="gr-pt" role="group" aria-label="Elige un presupuesto"><button type="button" data-precio="p20" class="on" aria-pressed="true">Menos de 20 €</button><button type="button" data-precio="p40" aria-pressed="false">De 20 a 40 €</button><button type="button" data-precio="p60" aria-pressed="false">De 40 a 60 €</button><button type="button" data-precio="p90" aria-pressed="false">De 60 a 90 €</button><button type="button" data-precio="pmas" aria-pressed="false">90 € o más</button></div>
+<div class="gr-pl" data-draw="precio" data-source="precios franjas" aria-live="polite"></div>
+</div>
+</div>
+</details>
+<details class="gr-ac" id="expertos" data-embeddable>
+<summary><span class="t">Expertos</span><span class="s">El juego: marca dónde has comido, suma puntos y sube en el ranking.</span></summary>
+<div class="gr-ab">
+<p class="gr-tx">Cada local que marcas enciende su chincheta en el plano y suma 1 punto; los premiados por la crítica, 5. Hay <b data-draw="ex-n" data-source="juego" data-field="locales" data-row="0">—</b> locales en juego y <b data-draw="ex-p" data-source="juego" data-field="puntos" data-row="0">—</b> puntos posibles. Quien más plano encienda, manda.</p>
+<a class="gr-btn" href="expertos/">Jugar a EXPERTOS</a>
+</div>
+</details>
+<details class="gr-ac" id="criticos" data-embeddable>
+<summary><span class="t">Avalados por la crítica</span><span class="s"><b data-draw="s-crit" data-source="resumen-crit" data-field="total" data-row="0">—</b> restaurantes con estrella Michelin 2027 o Soles Repsol 2026.</span></summary>
+<div class="gr-ab">
+<ul class="gr-n gr-nc" data-draw="criticos" data-source="criticos"></ul>
+</div>
+</details>
+<details class="gr-ac" id="mejor-valorados" data-embeddable>
+<summary><span class="t">Mejor valorados</span><span class="s"><span data-draw="s-mejor" data-source="siguientes">—</span></span></summary>
+<div class="gr-ab">
+<p class="gr-tx gr-mu">Los diez con mejor nota en Google entre los que publican horario y suman más de 500 reseñas.</p>
+<ul class="gr-n" data-draw="siguientes" data-source="siguientes"></ul>
+</div>
+</details>
+<details class="gr-ac" id="coste-zona" data-embeddable>
+<summary><span class="t">Coste por zona</span><span class="s"><span data-draw="s-zona" data-source="zonas">—</span></span></summary>
+<div class="gr-ab">
+<p class="gr-tx gr-mu">Media estimada por persona, sin los locales de 90 € o más. Toca una zona para filtrar el listado.</p>
+<div data-draw="zonas" data-source="zonas" style="min-height:420px"></div>
+</div>
+</details>
+<details class="gr-ac" id="listado" data-embeddable>
+<summary><span class="t">Listado completo</span><span class="s"><b data-draw="s-lista" data-source="resumen" data-field="total" data-row="0">—</b> locales con buscador y filtros por zona, cocina y precio.</span></summary>
+<div class="gr-ab">
+<p class="gr-tx gr-mu">Coste por persona. Con ≈ es una estimación según el nivel de precio de Google; sin él, un precio publicado.</p>
+<div class="gr-f">
+<label>Buscar<input type="search" id="f-buscar" placeholder="Nombre o calle"></label>
+<label>Zona<select class="dash-select" id="f-zona" data-draw="sel-zona" data-source="guia"></select></label>
+<label>Cocina<select class="dash-select" id="f-cocina"><option value="">Todas</option><option>Arroces</option><option>Almuerzos</option><option>Mediterráneo</option><option>Carnes</option><option>Fusión</option><option>Asiático y latino</option><option>Autor</option><option>Italiano</option><option>Varios</option></select></label>
+<label>Ver<select class="dash-select" id="f-ver"><option value="">Todos</option><option value="top">4,6 o más</option><option value="barato">Hasta 20 €</option><option value="rev">Por confirmar</option></select></label>
+<label>Ordenar<select class="dash-select" id="f-orden"><option value="nota">Nota pública</option><option value="barato">Más barato</option><option value="caro">Más caro</option><option value="resenas">Más reseñas</option></select></label>
+</div>
+<p class="gr-c" aria-live="polite"><span data-draw="cuenta">—</span> locales en pantalla</p>
+<table class="gr-t" data-source="guia" data-row-key="nombre">
+<thead><tr><th class="w1" data-field="nombre">Local</th><th class="w2 h" data-field="zona">Zona</th><th class="num wn" data-field="nota_txt">Nota</th><th class="num wr h" data-field="resenas_txt">Reseñas</th><th class="num wc" data-field="coste_txt">Coste</th></tr></thead>
+<tbody data-draw="tabla"></tbody>
+</table>
+</div>
+</details>
+<details class="gr-ac" id="metodo">
+<summary><span class="t">Método y fuentes</span><span class="s">De dónde salen las notas, los precios y el plano.</span></summary>
+<div class="gr-ab">
+<div class="gr-no">
+<p>Notas, número de reseñas, direcciones y nivel de precio: Google Maps, consultado el 17 de diciembre de 2026. Los precios publicados proceden de la fuente que se indica bajo cada local y pueden corresponder a un menú concreto, sin bebida o de una fecha anterior.</p>
+<p>Google no publica euros por nivel. La equivalencia usada es propia: nivel 1, de 8 a 15 €; nivel 2, de 20 a 35 €; nivel 3, de 40 a 60 €; nivel 4, de 90 a 180 €. </p>
+<p>Plano: calles y parques © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), con la red viaria de 2023. Posiciones: Google Maps.</p>
+<p>Crítica: estrellas de la Guía Michelin 2027, presentada el 1 de diciembre de 2026, y Soles de la Guía Repsol 2026. Flores Raras no figura en la lista consultada de Soles, quizá por el cambio de nombre desde El Poblet.</p>
+<p>Selección: lista de partida revisada y ampliada con locales de Extramurs, Ayora, Serrería, Cabanyal, el centro y el Eixample con buena nota en Google. El 18 de diciembre de 2026 se sumaron 33 de Patraix, Jesús, Malilla, Benimaclet, Algirós, Serrería, Campanar, Benicalap y Rascanya, con un 4,2 o más y más de 300 reseñas. No es un rastreo completo de la ciudad. Los locales cerrados o sin ficha fiable en Google no figuran.</p>
+<p>EXPERTOS: el juego vive en una página aparte, porque aquí lo que guarda cada persona solo lo ve ella y el ranking necesita que todos vean las marcas de todos.</p>
+<p>Arroces: llevan la paella los locales clasificados como arrocería y los que una guía o un medio cita por su arroz o su paella. Cuando hay cita, se enlaza bajo el local. La excepción es La Cuina, cuya ficha apunta a cocina con influencia asiática.</p>
+</div>
+</div>
+</details>
+</div>
+</div>
+<script>
+const nf = new Intl.NumberFormat('es-ES', {useGrouping: 'always'});
+const n1 = (v) => v.toFixed(1).replace('.', ','), n2 = (v) => v.toFixed(2).replace('.', ',');
+dash.calc('guia', {inputs: ['locales', 'tarifas'], title: 'Locales con coste estimado', description: 'Usa el precio publicado si existe; si no, la equivalencia del nivel de Google.', fn: (locales, tarifas) => locales.map((l) => {
+  const t = tarifas.find((x) => x.nivel === l.nivel), pub = l.cita_min != null;
+  const a = pub ? l.cita_min : t ? t.coste_min : null, b = pub ? l.cita_max : t ? t.coste_max : null;
+  return {...l, coste: a == null ? null : (a + b) / 2,
+    coste_txt: a == null ? '—' : (pub ? '' : '≈ ') + (a === b ? a : a + '–' + b) + ' €',
+    nota_txt: l.nota == null ? '—' : l.nota.toFixed(1).replace('.', ','),
+    resenas_txt: l.resenas == null ? '—' : new Intl.NumberFormat('es-ES', {useGrouping: 'always'}).format(l.resenas)};
+})});
+dash.calc('criticos', {inputs: ['galardones', 'guia'], title: 'Premiados por la crítica', description: 'Galardones cruzados con la lista. Orden: estrellas Michelin y después Soles.', fn: (galardones, guia) => galardones.map((g) => {
+  const tuyo = guia.find((l) => l.nombre === g.nombre), base = tuyo || {...g, estado: 'Abierto', nota_txt: g.nota.toFixed(1).replace('.', ','), coste_txt: (g.cita_min === g.cita_max ? g.cita_min : g.cita_min + '–' + g.cita_max) + ' €'};
+  const premios = [g.michelin && g.michelin + (g.michelin > 1 ? ' estrellas' : ' estrella') + ' Michelin', g.soles && g.soles + (g.soles > 1 ? ' Soles' : ' Sol') + ' Repsol'].filter(Boolean).join(' · ');
+  return {...base, michelin: g.michelin, soles: g.soles, premios, critica: true};
+}).sort((a, b) => b.michelin - a.michelin || b.soles - a.soles || b.nota - a.nota)});
+dash.calc('resumen', {inputs: ['locales'], title: 'Recuento de la lista', fn: (locales) => [{total: locales.length, top: locales.filter((l) => l.nota >= 4.6).length, arroz: locales.filter((l) => l.arroz === 'Sí').length}]});
+dash.calc('resumen-crit', {inputs: ['galardones'], title: 'Número de premiados', fn: (galardones) => [{total: galardones.length}]});
+dash.calc('zonas', {inputs: ['guia'], title: 'Coste medio por zona', description: 'Media del coste estimado, sin cerrados ni locales de 90 € o más.', fn: (guia) => {
+  const z = {};
+  guia.filter((l) => l.coste != null && l.coste < 90 && l.estado !== 'Cerrado').forEach((l) => (z[l.zona] ??= []).push(l.coste));
+  return Object.entries(z).map(([zona, v]) => ({zona, locales: v.length, media: Math.round(v.reduce((a, b) => a + b, 0) / v.length)})).sort((a, b) => b.media - a.media || b.locales - a.locales);
+}});
+dash.calc('ubicacion', {inputs: ['guia'], title: 'Locales en el plano', fn: (guia) => [{en_plano: guia.filter((l) => l.lat != null && l.estado !== 'Cerrado').length}]});
+dash.calc('fuera', {inputs: ['guia'], title: 'Locales fuera del plano', description: 'Locales con ficha fuera del encuadre de la ciudad, por zona.', fn: (guia) => {
+  const z = {}; guia.filter((l) => l.lat == null && l.mapa && l.estado !== 'Cerrado').forEach((l) => { z[l.zona] = (z[l.zona] || 0) + 1; });
+  return Object.entries(z).map(([zona, locales]) => ({zona, locales})).sort((a, b) => b.locales - a.locales);
+}});
+dash.calc('juego', {inputs: ['locales', 'galardones'], title: 'Locales en juego en EXPERTOS', description: 'Arrocerías, asadores, almuerzos y premiados por la crítica. Un punto por local y cinco por premiado.', fn: (locales, galardones) => {
+  const crit = new Set(galardones.map((g) => g.nombre)), n = new Set(locales.map((l) => l.nombre));
+  const otros = locales.filter((l) => !crit.has(l.nombre) && (l.arroz === 'Sí' || /Carnes|Almuerzos/.test(l.cocina || ''))).length, c = galardones.length;
+  return [{locales: otros + c, puntos: otros + 5 * c}];
+}});
+const PLANES = [
+  {id: 'almuerzos', titulo: 'Almuerzos', texto: 'Para los que quieren un bocadillo gigante, cacaus y un cremaet a media mañana.', cocina: 'Almuerzos'},
+  {id: 'arroces', titulo: 'Arroces', texto: 'Para los que vienen a por paella valenciana, arroz del senyoret o arroz al horno.', cocina: 'Arroces'},
+  {id: 'asadores', titulo: 'Asadores', texto: 'Para los que prefieren brasa, chuletón y carne madurada antes que arroz.', cocina: 'Carnes'},
+  {id: 'italianos', titulo: 'Italianos', texto: 'Para una cena sin complicaciones: pizza al horno y pasta fresca.', cocina: 'Italiano'},
+  {id: 'asiaticos', titulo: 'Asiáticos', texto: 'Para cambiar de registro: sushi, cocina japonesa y coreana.', cocina: null},
+  {id: 'critica', titulo: 'Avalados por la crítica', texto: 'Para una ocasión especial: estrella Michelin o Soles Repsol.', cocina: null}
+];
+const LATINOS = ['Quina', 'Lima', 'Saiti'];
+dash.calc('planes', {inputs: ['guia', 'criticos'], title: 'Planes', description: 'Por plan, los locales abiertos con más de 150 reseñas, de mejor a peor nota en Google (máximo 10). Los avalados por la crítica, en el orden de sus galardones. Asiáticos: cocina asiática y latina sin los peruanos ni Saiti. Almuerzos: sin los que no abren por la mañana.', fn: (guia, criticos) => {
+  const entra = {almuerzos: (l) => l.cocina.includes('Almuerzos') && !/Abre a las 12/.test(l.observacion || ''), arroces: (l) => l.arroz === 'Sí', asadores: (l) => l.cocina.includes('Carnes'), italianos: (l) => l.cocina.includes('Italiano'), asiaticos: (l) => l.cocina.includes('Asiático') && !LATINOS.includes(l.nombre)};
+  const filas = [];
+  PLANES.forEach((p) => {
+    const ls = p.id === 'critica' ? criticos : guia.filter((l) => entra[p.id](l) && l.estado === 'Abierto' && l.resenas > 150).sort((a, b) => b.nota - a.nota || b.resenas - a.resenas).slice(0, 10);
+    ls.forEach((l) => filas.push({plan: p.id, nombre: l.nombre, nota_txt: l.nota_txt, coste_txt: l.coste_txt, zona: l.zona, cocina: l.cocina, premios: l.premios || null, mapa: l.mapa, arroz: l.arroz, arroz_ref: l.arroz_ref, arroz_url: l.arroz_url, nota: /no publica|Google devuelve|nota incluye|nota mezcla/.test(l.observacion || '') ? null : l.observacion || null}));
+  });
+  return filas;
+}});
+const FRANJAS = [
+  {id: 'p20', titulo: 'Menos de 20 €', texto: 'Para comer bien sin mirar la cuenta: almuerzos, tapas y menús.', min: 0, max: 20},
+  {id: 'p40', titulo: 'De 20 a 40 €', texto: 'El precio de una comida normal de restaurante, con bebida.', min: 20, max: 40},
+  {id: 'p60', titulo: 'De 40 a 60 €', texto: 'Para una cena con algo más de cocina o un buen arroz junto al mar.', min: 40, max: 60},
+  {id: 'p90', titulo: 'De 60 a 90 €', texto: 'Cocina de autor y menús largos sin llegar al gran restaurante.', min: 60, max: 90},
+  {id: 'pmas', titulo: '90 € o más', texto: 'Para una celebración: menús degustación y casas con estrella.', min: 90, max: Infinity}
+];
+dash.calc('franjas', {inputs: ['guia'], title: 'Locales por franja de precio', description: 'Locales abiertos con coste conocido en cada franja; el coste es la media del precio publicado o de la equivalencia del nivel de Google.', fn: (guia) => FRANJAS.map((f) => ({franja: f.id, total: guia.filter((l) => l.estado === 'Abierto' && l.coste != null && l.coste >= f.min && l.coste < f.max).length}))});
+dash.calc('precios', {inputs: ['guia'], title: 'Mejor valorados por precio', description: 'En cada franja, los locales abiertos con más de 150 reseñas, de mejor a peor nota en Google (máximo 10).', fn: (guia) => FRANJAS.flatMap((f) => guia.filter((l) => l.estado === 'Abierto' && l.resenas > 150 && l.coste != null && l.coste >= f.min && l.coste < f.max).sort((a, b) => b.nota - a.nota || b.resenas - a.resenas).slice(0, 10).map((l) => ({franja: f.id, nombre: l.nombre, nota_txt: l.nota_txt, coste_txt: l.coste_txt, zona: l.zona, cocina: l.cocina, mapa: l.mapa, arroz: l.arroz, nota: /no publica|Google devuelve|nota incluye|nota mezcla/.test(l.observacion || '') ? null : l.observacion || null})))});
+const hoyMadrid = (n) => { const d = new Date(Date.now() + (n || 0) * 864e5); return new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Madrid'}).format(d); };
+dash.calc('del-dia', {inputs: ['guia', 'criticos'], title: 'Restaurante del día', description: 'Cada día, con la fecha de Madrid, uno de los locales abiertos con 4,5 o más en Google y más de 300 reseñas. El orden está barajado y no repite hasta pasar por todos.', fn: (guia, criticos) => {
+  const pool = guia.filter((l) => l.estado === 'Abierto' && l.nota >= 4.5 && l.resenas > 300).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const n = pool.length; if (!n) return [];
+  let s = 20261218; const azar = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  const orden = pool.map((l, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+  const dia = (k) => { const f = hoyMadrid(k), d = Math.round(Date.parse(f + 'T00:00:00Z') / 864e5); return {f, l: pool[orden[((d % n) + n) % n]]}; };
+  const hoy = dia(0), man = dia(1), c = criticos.find((x) => x.nombre === hoy.l.nombre), l = hoy.l;
+  return [{fecha: hoy.f, nombre: l.nombre, cocina: l.cocina, zona: l.zona, direccion: l.direccion, nota_txt: l.nota_txt, resenas_txt: l.resenas_txt, coste_txt: l.coste_txt, precio_publicado: l.cita_min != null ? 'Sí' : 'No', fuente_precio: l.fuente_cita, premios: c ? c.premios : null, arroz: l.arroz, arroz_ref: l.arroz_ref, arroz_url: l.arroz_url, mapa: l.mapa, en_plano: l.lat != null ? 'Sí' : 'No', observacion: /no publica|Google devuelve|nota incluye|nota mezcla/.test(l.observacion || '') ? null : l.observacion, manana: man.l.nombre, en_rotacion: n}];
+}});
+dash.calc('bombo', {inputs: ['guia', 'galardones'], title: 'Locales del dado', description: 'Locales abiertos con 4,3 o más en Google y más de 150 reseñas, más todos los premiados por la crítica de la lista. El dado elige uno al azar entre los de los filtros marcados.', fn: (guia, galardones) => { const crit = new Set(galardones.map((g) => g.nombre)); return guia.filter((l) => l.estado === 'Abierto' && ((l.nota >= 4.3 && l.resenas > 150) || crit.has(l.nombre))).map((l) => ({nombre: l.nombre, cocina: l.cocina, zona: l.zona, direccion: l.direccion, nota_txt: l.nota_txt, coste_txt: l.coste_txt, mapa: l.mapa, arroz: l.arroz, lat: l.lat, critica: crit.has(l.nombre) ? 'Sí' : 'No', almuerzo: (l.cocina || '').includes('Almuerzos') ? 'Sí' : 'No'})); }});
+dash.calc('siguientes', {inputs: ['guia'], title: 'Mejor valorados', fn: (guia) => guia.filter((l) => l.estado === 'Abierto' && l.resenas > 500).sort((a, b) => b.nota - a.nota || b.resenas - a.resenas).slice(0, 10)});
+dash.onData(() => document.querySelectorAll(".gr").forEach((e) => { e.style.setProperty("--gr-o", dash.colors[0]); e.style.setProperty("--gr-r", dash.colors[1]); }));
+const S = {zona: '', cocina: '', ver: '', orden: 'nota', q: '', criticos: true, plan: 'almuerzos', precio: 'p20'};
+const ok = (id) => dash.data(id).status === 'ok';
+const one = (name, id, f) => dash.draw(name, (el) => { el.textContent = ok(id) ? f(dash.data(id).data) : '—'; });
+one('ex-n', 'juego', (d) => d[0].locales); one('ex-p', 'juego', (d) => d[0].puntos);
+one('k-total2', 'resumen', (d) => d[0].total); one('s-lista', 'resumen', (d) => d[0].total); one('s-crit', 'resumen-crit', (d) => d[0].total); one('s-plano', 'ubicacion', (d) => d[0].en_plano);
+const teaser = (name, id, f) => dash.draw(name, (el) => { if (!ok(id) || !dash.data(id).data.length) { el.textContent = '—'; return; } el.replaceChildren(...f(dash.data(id).data)); });
+const mk = (txt, src, field, where) => { const b = E('b', '', txt); b.dataset.source = src; b.dataset.field = field; if (where) b.dataset.where = where; else b.dataset.row = '0'; return b; };
+teaser('s-dia', 'del-dia', (d) => ['Hoy toca ', mk(d[0].nombre, 'del-dia', 'nombre'), ', con un ', mk(d[0].nota_txt, 'del-dia', 'nota_txt'), ' en Google, en ', d[0].zona, '.']);
+teaser('s-mejor', 'siguientes', (d) => ['Encabeza ', mk(d[0].nombre, 'siguientes', 'nombre', 'nombre=' + encodeURIComponent(d[0].nombre)), ', con un ', mk(d[0].nota_txt, 'siguientes', 'nota_txt', 'nombre=' + encodeURIComponent(d[0].nombre)), ' en Google.']);
+teaser('s-zona', 'zonas', (d) => { const a = d[0], z = d[d.length - 1]; return ['De ', mk(a.media + ' €', 'zonas', 'media', 'zona=' + encodeURIComponent(a.zona)), ' de media en ', a.zona, ' a ', mk(z.media + ' €', 'zonas', 'media', 'zona=' + encodeURIComponent(z.zona)), ' en ', z.zona, '.']; });
+const refrescar = () => { ['tabla', 'cuenta', 'zonas', 'sel-zona', 'plano', 'fuera'].forEach((n) => dash.draw(n));
+  document.querySelectorAll('#f-ver').forEach((e) => { e.value = S.ver; }); document.querySelectorAll('#f-cocina').forEach((e) => { e.value = S.cocina; });
+  document.querySelectorAll('[data-almuerzo]').forEach((b) => { const on = S.cocina === 'Almuerzos'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('[data-arroz]').forEach((b) => { const on = S.cocina === 'Arroces'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('[data-ver]').forEach((b) => { const on = b.dataset.ver === S.ver; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+const abrir = (id) => document.querySelectorAll('#' + id).forEach((d) => { d.open = true; setTimeout(() => d.scrollIntoView({block: 'start'}), 60); });
+const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const NS = 'http://www.w3.org/2000/svg';
+const paella = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'gr-pa'); s.setAttribute('viewBox', '-13 -10 26 20'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Especialidad en arroces');
+  [['a', 'M-8.4-2.4H-10.6Q-12-2.4-12-1V1Q-12 2.4-10.6 2.4H-8.4A8.7 8.7 0 0 0 8.4 2.4H10.6Q12 2.4 12 1V-1Q12-2.4 10.6-2.4H8.4A8.7 8.7 0 0 0-8.4-2.4Z'], ['d', 'M-6.2 0a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0-12.4 0Z'], ['g', 'M0-1.6V-4.6M1.5.8L4.1 2.3M-1.5.8L-4.1 2.3'], ['h', 'M-2.7-2.1h.01M2.7-2.1h.01M0 3.5h.01']].forEach(([c, d]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', c); p.setAttribute('d', d); s.append(p); }); return s; };
+const panIco = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'gr-pa gr-pn'); s.setAttribute('viewBox', '-13 -10 26 20'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Almuerzos'); const g = document.createElementNS(NS, 'g'); g.setAttribute('transform', 'rotate(-24)'); [['b', 'M-7.2-4.2H7.2A4.2 4.2 0 0 1 7.2 4.2H-7.2A4.2 4.2 0 0 1-7.2-4.2Z'], ['s', 'M-6.4-2.2l2.4 4.4M-1.2-2.2l2.4 4.4M4-2.2l2.4 4.4']].forEach(([c, d]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', c); p.setAttribute('d', d); g.append(p); }); s.append(g); return s; };
+const conArroz = (l) => { const f = document.createDocumentFragment(); if (l.arroz === 'Sí') f.append(paella()); else if (!l.critica && !l.premios && (l.cocina || '').includes('Almuerzos')) f.append(panIco()); f.append(enlace(l)); return f; };
+const refArroz = (l) => { const s = E('small', '', 'Citado por sus arroces en '), a = E('a', '', l.arroz_ref); a.href = l.arroz_url; a.target = '_blank'; a.rel = 'noopener'; s.append(a); return s; };
+const cocina = (l) => !S.cocina || (S.cocina === 'Arroces' ? l.arroz === 'Sí' : (l.cocina || '').includes(S.cocina));
+const fallo = (el, id) => { const s = dash.data(id).status; el.replaceChildren(); if (s === 'error') el.append(E('p', 'gr-c', 'No se han podido cargar los datos.')); };
+const enlace = (l) => { if (!/^https:\/\//.test(l.mapa || '')) return E('span', '', l.nombre); const a = E('a', '', l.nombre); a.href = l.mapa; a.target = '_blank'; a.rel = 'noopener'; return a; };
+dash.draw('zonas', (el) => {
+  if (!ok('zonas')) return fallo(el, 'zonas');
+  const d = dash.data('zonas').data, max = Math.max(...d.map((z) => z.media));
+  el.replaceChildren(...d.map((z) => {
+    const b = E('button', 'gr-z' + (S.zona === z.zona ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', S.zona === z.zona);
+    const t = E('span', 't'), n = E('span', '', z.zona); n.append(E('i', '', z.locales + (z.locales === 1 ? ' local' : ' locales')));
+    const v = E('b', '', z.media + ' €'); v.dataset.source = 'zonas'; v.dataset.field = 'media'; v.dataset.where = 'zona=' + encodeURIComponent(z.zona);
+    const bar = E('span', 'b'), u = E('u'); bar.style.display = 'block'; u.style.width = 100 * z.media / max + '%'; bar.append(u); t.append(n, v); b.append(t, bar);
+    b.addEventListener('click', () => { S.zona = S.zona === z.zona ? '' : z.zona; refrescar(); });
+    return b;
+  }));
+});
+dash.draw('siguientes', (el) => {
+  if (!ok('siguientes')) return fallo(el, 'siguientes');
+  el.replaceChildren(...dash.data('siguientes').data.map((l) => {
+    const li = E('li'), m = E('span'), w = 'nombre=' + encodeURIComponent(l.nombre), r = E('span', 'r', l.nota_txt), c = E('span', '', l.coste_txt);
+    r.dataset.source = c.dataset.source = 'siguientes'; r.dataset.where = c.dataset.where = w; r.dataset.field = 'nota_txt'; c.dataset.field = 'coste_txt'; c.style.whiteSpace = 'nowrap';
+    m.append(conArroz(l), E('small', '', l.cocina + ' · ' + l.zona)); li.append(r, m, c); return li;
+  }));
+});
+dash.draw('sel-zona', (el) => {
+  const z = ok('guia') ? [...new Set(dash.data('guia').data.map((l) => l.zona))].sort((a, b) => (a === 'Sin ubicar') - (b === 'Sin ubicar') || a.localeCompare(b, 'es')) : [];
+  el.replaceChildren(new Option('Todas', ''), ...z.map((v) => new Option(v))); el.value = S.zona; el.onchange = () => { S.zona = el.value; refrescar(); };
+});
+const plano = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const lista = () => {
+  const q = plano(S.q), v = (a) => a == null, por = (k, s) => (a, b) => v(a[k]) - v(b[k]) || s * (a[k] - b[k]) || b.nota - a.nota || b.resenas - a.resenas;
+  return dash.data('guia').data.filter((l) => (!S.zona || l.zona === S.zona) && cocina(l) && (!q || plano(l.nombre + ' ' + l.direccion).includes(q)) && (!S.ver || (S.ver === 'top' ? l.nota >= 4.6 : S.ver === 'barato' ? l.coste != null && l.coste <= 20 : l.estado !== 'Abierto')))
+    .sort({nota: por('nota', -1), barato: por('coste', 1), caro: por('coste', -1), resenas: por('resenas', -1)}[S.orden]);
+};
+one('en-plano', 'ubicacion', (d) => d[0].en_plano);
+dash.draw('plan', (el) => {
+  if (!ok('planes')) return fallo(el, 'planes');
+  const p = PLANES.find((x) => x.id === S.plan), ls = dash.data('planes').data.filter((l) => l.plan === S.plan);
+  const h = E('div', 'gr-pl-h'), tx = E('div'); tx.append(E('h3', '', p.titulo), E('p', '', p.texto)); h.append(tx);
+  if (p.cocina) { const b = E('button', '', 'Ver todos en el listado'); b.type = 'button'; b.addEventListener('click', () => { S.cocina = p.cocina; S.zona = ''; refrescar(); abrir('listado'); }); h.append(b); }
+  const o = E('ol');
+  o.append(...ls.map((l) => {
+    const li = E('li'), r = E('span', 'r', l.nota_txt), m = E('span'), c = E('span', 'c', l.coste_txt), w = 'plan=' + S.plan + '&nombre=' + encodeURIComponent(l.nombre);
+    r.append(E('small', '', 'Google')); r.dataset.source = c.dataset.source = 'planes'; r.dataset.where = c.dataset.where = w; r.dataset.field = 'nota_txt'; c.dataset.field = 'coste_txt';
+    const n = E('b'); n.append(conArroz(l)); m.append(n, E('small', '', l.premios || l.zona)); if (l.premios) m.append(E('small', '', l.zona)); if (l.nota) m.append(E('small', '', l.nota));
+    li.append(r, m, c); return li;
+  }));
+  el.replaceChildren(h, ls.length ? o : E('p', 'vac', 'No hay locales para este plan.'));
+});
+dash.draw('precio', (el) => {
+  if (!ok('precios') || !ok('franjas')) return fallo(el, 'precios');
+  const f = FRANJAS.find((x) => x.id === S.precio), ls = dash.data('precios').data.filter((l) => l.franja === S.precio), tot = dash.data('franjas').data.find((x) => x.franja === S.precio);
+  const h = E('div', 'gr-pl-h'), tx = E('div'), cnt = E('p', 'cnt'), n = E('b', '', tot ? tot.total : '—'); n.dataset.source = 'franjas'; n.dataset.field = 'total'; n.dataset.where = 'franja=' + S.precio;
+  cnt.append(n, ' locales en esta franja. Aquí, los mejor valorados con más de 150 reseñas.'); tx.append(E('h3', '', f.titulo), E('p', '', f.texto), cnt); h.append(tx);
+  const o = E('ol');
+  o.append(...ls.map((l) => {
+    const li = E('li'), r = E('span', 'r', l.nota_txt), m = E('span'), c = E('span', 'c', l.coste_txt), w = 'franja=' + S.precio + '&nombre=' + encodeURIComponent(l.nombre);
+    r.append(E('small', '', 'Google')); r.dataset.source = c.dataset.source = 'precios'; r.dataset.where = c.dataset.where = w; r.dataset.field = 'nota_txt'; c.dataset.field = 'coste_txt';
+    const b = E('b'); b.append(conArroz(l)); m.append(b, E('small', '', l.cocina + ' · ' + l.zona)); if (l.nota) m.append(E('small', '', l.nota));
+    li.append(r, m, c); return li;
+  }));
+  el.replaceChildren(h, ls.length ? o : E('p', 'vac', 'No hay locales en esta franja.'));
+});
+dash.draw('dia', (el) => {
+  if (!ok('del-dia') || !dash.data('del-dia').data.length) return fallo(el, 'del-dia');
+  const l = dash.data('del-dia').data[0], mk = (e, f) => { e.dataset.source = 'del-dia'; e.dataset.field = f; e.dataset.row = '0'; return e; };
+  const fecha = new Intl.DateTimeFormat('es-ES', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}).format(new Date(l.fecha + 'T12:00:00Z'));
+  const c = E('div', 'gr-dd-c'), a = E('div', 'gr-dd-a'), ey = E('p', 'gr-dd-e'); ey.style.margin = '0'; ey.append(E('span', '', fecha));
+  const h = E('h2'); h.id = 'dd-t'; if (l.arroz === 'Sí') h.append(paella()); h.append(mk(E('span', '', l.nombre), 'nombre'));
+  a.append(ey, h); if (l.premios) a.append(mk(E('p', 'gr-dd-p', l.premios), 'premios')); if (l.observacion) a.append(mk(E('p', 'gr-dd-o', l.observacion), 'observacion'));
+  if (l.arroz_ref) { const p = E('p', 'gr-dd-o'), x = E('a', '', l.arroz_ref); x.href = l.arroz_url; x.target = '_blank'; x.rel = 'noopener'; p.append('Citado por sus arroces en ', x); a.append(p); }
+  const bt = E('div', 'gr-dd-btn');
+  if (/^https:\/\//.test(l.mapa || '')) { const g = E('a', '', 'Cómo llegar'); g.href = l.mapa; g.target = '_blank'; g.rel = 'noopener'; bt.append(g); }
+  if (l.en_plano === 'Sí') { const v = E('button', '', 'Verlo en el plano'); v.type = 'button'; v.addEventListener('click', () => { S.zona = ''; S.cocina = ''; S.ver = ''; S.q = ''; elegido = l.nombre; refrescar(); abrir('plano'); }); bt.append(v); }
+  a.append(bt);
+  const f = E('div', 'gr-dd-f'), cel = (t, v, field, cls) => { const d = E('div', cls || ''), b = mk(E('b', '', v || '—'), field); d.append(E('span', '', t), b); return d; };
+  const nota = cel('Nota en Google', l.nota_txt, 'nota_txt'); nota.querySelector('b').className = 'big';
+  const cos = cel(l.precio_publicado === 'Sí' ? 'Precio por persona' : 'Precio estimado por persona', l.coste_txt, 'coste_txt'); cos.querySelector('b').className = 'big';
+  f.append(nota, cos, cel('Reseñas', l.resenas_txt, 'resenas_txt'), cel('Categoría', l.cocina, 'cocina'), cel('Zona', l.zona, 'zona', 'w'), cel('Dirección', l.direccion, 'direccion', 'w'));
+  const m = E('p', 'gr-dd-m'); m.style.margin = '0'; m.append('Mañana: ', mk(E('b', '', l.manana), 'manana'), ' · Se elige cada día entre ', mk(E('b', '', l.en_rotacion), 'en_rotacion'), ' locales con 4,5 o más y más de 300 reseñas.');
+  c.append(a, f, m); el.replaceChildren(c);
+});
+const CARAS = {1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]};
+const cara = (n) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-3 -3 6 6'); s.setAttribute('aria-hidden', 'true'); CARAS[n].forEach(([x, y]) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x * 1.6); c.setAttribute('cy', y * 1.6); c.setAttribute('r', .62); s.append(c); }); return s; };
+const DADO = {cara: 5, nombre: null, rodando: false, f: new Set()};
+const FILTROS_DADO = [['almuerzo', 'Almuerzos'], ['arroz', 'Arroces'], ['critica', 'Críticos']];
+dash.draw('dado', (el) => {
+  if (!ok('bombo') || !dash.data('bombo').data.length) return fallo(el, 'bombo');
+  const todos = dash.data('bombo').data, pool = DADO.f.size ? todos.filter((x) => [...DADO.f].some((k) => x[k] === 'Sí')) : todos, l = pool.find((x) => x.nombre === DADO.nombre);
+  const fs = E('div', 'gr-dz-f'); fs.setAttribute('role', 'group'); fs.setAttribute('aria-label', 'Qué puede salir en el dado');
+  fs.append(E('span', 'k', 'Puede salir'), ...FILTROS_DADO.map(([k, txt]) => { const b = E('button', DADO.f.has(k) ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-pressed', DADO.f.has(k)); b.append(k === 'arroz' ? paella() : k === 'almuerzo' ? panIco() : E('span', 'gr-hat-i'), txt);
+    if (k === 'critica') { b.firstChild.replaceWith((() => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'gr-hat'); s.setAttribute('viewBox', '-9 -9 18 18'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M-4.6 7V1.6C-7.8 1.4-8.8-3.2-5.3-4.6-4.4-8.3 4.4-8.3 5.3-4.6 8.8-3.2 7.8 1.4 4.6 1.6V7ZM-4.6 4H4.6'); s.append(p); return s; })()); }
+    b.addEventListener('click', () => { DADO.f.has(k) ? DADO.f.delete(k) : DADO.f.add(k); DADO.nombre = null; dash.draw('dado'); }); return b; }));
+  const b = E('button', 'gr-dado' + (DADO.rodando ? ' rueda' : '')); b.type = 'button'; b.setAttribute('aria-label', l ? 'Tirar otra vez el dado' : 'Tirar el dado'); b.append(cara(DADO.cara));
+  const tirar = () => {
+    if (DADO.rodando || !pool.length) return; DADO.rodando = true;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let n = 0;
+    const paso = () => { DADO.cara = 1 + Math.floor(Math.random() * 6); n++;
+      if (quieto || n > 7) { DADO.rodando = false; DADO.nombre = pool[Math.floor(Math.random() * pool.length)].nombre; dash.draw('dado'); return; }
+      dash.draw('dado'); setTimeout(paso, 85); };
+    paso();
+  };
+  b.addEventListener('click', tirar);
+  const r = E('div', 'gr-dz-r');
+  if (!l) {
+    const p = E('p'), n = E('b', '', pool.length);
+    if (pool.length) p.append('Pulsa el dado. Elige entre ', n, DADO.f.size ? ' locales de los filtros marcados.' : ' locales con buena nota.'); else p.append('Ningún local cumple los filtros.'); r.append(E('p', 'k', DADO.rodando ? 'Rodando…' : 'Os toca…'), p);
+  } else {
+    const w = 'nombre=' + encodeURIComponent(l.nombre), mk2 = (e, f) => { e.dataset.source = 'bombo'; e.dataset.field = f; e.dataset.where = w; return e; };
+    const h = E('h3'); h.append(conArroz(l));
+    const p = E('p'); p.append(mk2(E('b', '', l.nota_txt), 'nota_txt'), ' en Google · ', mk2(E('span', '', l.coste_txt), 'coste_txt'), ' · ', l.cocina, ' · ', l.zona);
+    const bt = E('div', 'gr-dz-b');
+    if (/^https:\/\//.test(l.mapa || '')) { const a = E('a', '', 'Cómo llegar'); a.href = l.mapa; a.target = '_blank'; a.rel = 'noopener'; bt.append(a); }
+    if (l.lat != null) { const v = E('button', '', 'Verlo en el plano'); v.type = 'button'; v.addEventListener('click', () => { S.zona = ''; S.cocina = ''; S.ver = ''; S.q = ''; elegido = l.nombre; refrescar(); abrir('plano'); }); bt.append(v); }
+    const o = E('button', '', 'Otra vez'); o.type = 'button'; o.addEventListener('click', tirar); bt.append(o);
+    r.append(E('p', 'k', 'Os toca'), h, p, bt);
+  }
+  const fila = E('div', 'gr-dz-row'); fila.append(b, r); el.replaceChildren(fs, fila);
+  if (DADO.foco) { b.focus(); DADO.foco = false; }
+});
+document.querySelectorAll('[data-precio]').forEach((b) => b.addEventListener('click', () => { S.precio = b.dataset.precio; document.querySelectorAll('[data-precio]').forEach((x) => { const on = x.dataset.precio === S.precio; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); dash.draw('precio'); }));
+document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => { S.plan = b.dataset.plan; document.querySelectorAll('[data-plan]').forEach((x) => { const on = x.dataset.plan === S.plan; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); dash.draw('plan'); }));
+dash.draw('criticos', (el) => {
+  if (!ok('criticos')) return fallo(el, 'criticos');
+  el.replaceChildren(...dash.data('criticos').data.map((l) => {
+    const li = E('li'), m = E('span'), d = E('span'), c = E('span', '', l.coste_txt), v = E('span', '', l.nota_txt), q = E('small', '', 'Google '), s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    s.setAttribute('class', 'gr-hat'); s.setAttribute('viewBox', '-9 -9 18 18'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', GORRO); s.append(p);
+    [[c, 'coste_txt'], [v, 'nota_txt']].forEach(([e, f]) => { e.dataset.source = 'criticos'; e.dataset.field = f; e.dataset.where = 'nombre=' + encodeURIComponent(l.nombre); });
+    m.append(conArroz(l), E('small', 'g', l.premios), E('small', '', l.zona)); q.append(v); d.append(c, q); li.append(s, m, d); return li;
+  }));
+});
+dash.draw('fuera', (el) => {
+  if (!ok('fuera')) return fallo(el, 'fuera');
+  el.replaceChildren(...dash.data('fuera').data.map((z) => {
+    const b = E('button', S.zona === z.zona ? 'on' : '', z.zona + ' '), n = E('b', '', z.locales); n.dataset.source = 'fuera'; n.dataset.field = 'locales'; n.dataset.where = 'zona=' + encodeURIComponent(z.zona);
+    b.type = 'button'; b.append(n); b.addEventListener('click', () => { S.zona = z.zona; refrescar(); abrir('listado'); }); return b;
+  }));
+});
+// Encuadre del plano: el mismo con el que se generó la base
+const M = {o: -0.4150, e: -0.3120, n: 39.5010, k: Math.cos(39.47 * Math.PI / 180), w: 1600}; M.s = M.w / ((M.e - M.o) * M.k);
+const GORRO = 'M-4.6 7V1.6C-7.8 1.4-8.8-3.2-5.3-4.6-4.4-8.3 4.4-8.3 5.3-4.6 8.8-3.2 7.8 1.4 4.6 1.6V7ZM-4.6 4H4.6';
+const ROT = [['Ciutat Vella', -.3765, 39.4752, 1], ['Eixample', -.3668, 39.4672, 1], ['Russafa', -.3735, 39.4612], ['Mestalla', -.3583, 39.4746], ['Benimaclet', -.3560, 39.4860, 1], ['Campanar', -.3960, 39.4835, 1], ['Patraix', -.3990, 39.4600, 1], ['Benicalap', -.3930, 39.4945], ['Orriols', -.3705, 39.4950], ['Malilla', -.3770, 39.4545], ['Extramurs', -.3878, 39.4722], ['Ayora', -.3437, 39.4652], ['Serrería', -.3370, 39.4718], ['Cabanyal', -.3300, 39.4700, 1], ['Malva-rosa', -.3290, 39.4800], ['La Marina', -.3215, 39.4590, 1], ['Jardí del Túria', -.3905, 39.4772], ['La Punta', -.3480, 39.4465]];
+let vista = d3.zoomIdentity, elegido = null, zonaVista = '', zoomPlano = null;
+dash.draw('plano', (el) => {
+  if (!ok('guia') || !ok('plano') || !ok('criticos')) return fallo(el, 'plano');
+  const W = el.clientWidth; if (!W) return;
+  const base = dash.data('plano').data, A = base[0].alto, movil = W < 560, Hh = Math.round(movil ? W * A / M.w : Math.min(W * A / M.w * .86, 540)), cub = Math.max(W / M.w, Hh / A);
+  const px = (l) => [(l.lon - M.o) * M.k * M.s * cub, (M.n - l.lat) * M.s * cub];
+  const crit = S.criticos ? dash.data('criticos').data.filter((l) => (!S.zona || l.zona === S.zona) && (S.cocina !== 'Arroces' || l.arroz === 'Sí')) : [], esCrit = new Set(crit.map((l) => l.nombre)), vis = new Set(lista().map((l) => l.nombre)), pts = dash.data('guia').data.filter((l) => l.lat != null && l.estado !== 'Cerrado' && vis.has(l.nombre) && !esCrit.has(l.nombre)).sort((a, b) => (a.nota >= 4.6) - (b.nota >= 4.6) || a.nota - b.nota).concat([...crit].reverse()).map((l) => ({l, p: px(l)}));
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', Hh).attr('role', 'img').attr('aria-label', 'Plano de Valencia con ' + pts.length + ' locales y los premiados por la crítica. El listado completo está más abajo.');
+  const g = svg.append('g'); g.selectAll('path').data(base).join('path').attr('class', (d) => d.capa).attr('d', (d) => d.d).attr('transform', 'scale(' + cub + ')');
+  const rot = svg.append('g').selectAll('text').data(ROT.map((r) => ({t: r[0], fijo: r[3], p: px({lon: r[1], lat: r[2]})}))).join('text').attr('class', 'rot').text((d) => d.t);
+  const capa = svg.append('g').selectAll('g').data(pts).join('g'), esPa = (d) => d.l.arroz === 'Sí' && !d.l.critica, esPan = (d) => !esPa(d) && !d.l.critica && (d.l.cocina || '').includes('Almuerzos');
+  const sar = capa.filter(esPa).append('g').attr('class', 'pa'), clase = (d) => d.l.critica ? 'p5' : d.l.nota >= 4.6 ? 'p1' : 'p3';
+  sar.append('path').attr('class', (d) => 'a ' + clase(d)).attr('d', 'M-8.4-2.4H-10.6Q-12-2.4-12-1V1Q-12 2.4-10.6 2.4H-8.4A8.7 8.7 0 0 0 8.4 2.4H10.6Q12 2.4 12 1V-1Q12-2.4 10.6-2.4H8.4A8.7 8.7 0 0 0-8.4-2.4Z'); sar.append('path').attr('class', 'd').attr('d', 'M-6.2 0a6.2 6.2 0 1 0 12.4 0a6.2 6.2 0 1 0-12.4 0Z'); sar.append('path').attr('class', 'g').attr('d', 'M0-1.6V-4.6M1.5.8L4.1 2.3M-1.5.8L-4.1 2.3');
+  const pan = capa.filter(esPan).append('g').attr('class', 'pa pn'), panR = pan.append('g').attr('transform', 'rotate(-24)');
+  panR.append('path').attr('class', (d) => 'b ' + clase(d)).attr('d', 'M-7.2-4.2H7.2A4.2 4.2 0 0 1 7.2 4.2H-7.2A4.2 4.2 0 0 1-7.2-4.2Z'); panR.append('path').attr('class', 's').attr('d', 'M-6.4-2.2l2.4 4.4M-1.2-2.2l2.4 4.4M4-2.2l2.4 4.4');
+  const cir = capa.filter((d) => !esPa(d) && !esPan(d)).append('path').attr('class', (d) => 'pt ' + clase(d));
+  const nom = svg.append('g').selectAll('text').data(pts).join('text').attr('class', 'nom').text((d) => d.l.nombre);
+  const aro = svg.append('circle').attr('class', 'sel'), ficha = E('div', 'gr-fi'); ficha.setAttribute('role', 'status'); el.append(ficha);
+  const pintar = () => {
+    const k = vista.k, r = (movil ? 3.6 : 5.6) * Math.min(1.5, 1 + (k - 1) * .12), xy = new Map(pts.map((d) => [d, vista.apply(d.p)]));
+    g.attr('transform', vista); sar.attr('transform', (d) => 'translate(' + xy.get(d) + ') scale(' + r * (movil ? 1.5 : 1.4) / 8.7 + ')'); pan.attr('transform', (d) => 'translate(' + xy.get(d) + ') scale(' + r * (movil ? 1.5 : 1.4) / 8.7 + ')'); cir.attr('transform', (d) => 'translate(' + xy.get(d) + ')' + (d.l.critica ? ' scale(' + Math.max(.78, r / 5.6) + ')' : '')).attr('d', (d) => { const q = r * 1.45; return d.l.critica ? GORRO : 'M' + -r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0Z'; });
+    rot.attr('x', (d) => vista.apply(d.p)[0]).attr('y', (d) => vista.apply(d.p)[1]).style('display', (d) => k > 3 || (movil && k < 1.7 && !d.fijo) ? 'none' : null);
+    const puestos = []; nom.style('display', 'none'); // los nombres salen al acercar, y solo si caben
+    if (k >= 3) [...pts].reverse().forEach((d) => {
+      const [x, y] = xy.get(d), c = [x + r + 4, y - 8, x + r + 4 + d.l.nombre.length * 6.8, y + 8];
+      if (x < 0 || y < 0 || y > Hh || c[2] > W || puestos.some((q) => c[0] < q[2] && c[2] > q[0] && c[1] < q[3] && c[3] > q[1]) || pts.some((o) => { const [a, b] = xy.get(o); return o !== d && a > c[0] - 4 && a < c[2] + r && b > c[1] - 2 && b < c[3] + 2; })) return;
+      puestos.push(c); nom.filter((o) => o === d).style('display', null).attr('x', c[0]).attr('y', y + 4);
+    });
+    const s = pts.find((q) => q.l.nombre === elegido); aro.style('display', s ? null : 'none'); if (s) aro.attr('cx', xy.get(s)[0]).attr('cy', xy.get(s)[1]).attr('r', r + 5);
+  };
+  const marcar = () => {
+    const d = pts.find((q) => q.l.nombre === elegido); ficha.hidden = !d; if (!d) return; 
+    const l = d.l, t = E('strong'), c = E('button', '', '×'); t.append(conArroz(l)); c.type = 'button'; c.setAttribute('aria-label', 'Cerrar ficha'); c.addEventListener('click', () => { elegido = null; marcar(); pintar(); });
+    ficha.replaceChildren(t, E('p', '', [l.nota_txt + ' en Google', l.coste_txt === '—' ? null : l.coste_txt].filter(Boolean).join(' · ')), E('p', 'm', [l.cocina, l.direccion, l.estado === 'Abierto' ? null : l.estado].filter(Boolean).join(' · ')), ...(l.critica ? [E('p', '', l.premios)] : []), ...(l.arroz_ref ? [(() => { const p = E('p', 'm'); p.append(...refArroz(l).childNodes); return p; })()] : []), c);
+  };
+  const ancho = M.w * cub, altura = A * cub;
+  zoomPlano = d3.zoom().scaleExtent([1, 14]).extent([[0, 0], [W, Hh]]).translateExtent([[0, 0], [ancho, altura]])
+    .filter((ev) => ev.type === 'wheel' ? ev.ctrlKey || ev.metaKey : ev.type.startsWith('touch') ? ev.touches.length > 1 || vista.k > 1.05 : !ev.button)
+    .on('zoom', (ev) => { vista = ev.transform; svg.style('touch-action', vista.k > 1.05 ? 'none' : 'pan-y'); pintar(); });
+  zoomPlano.svg = svg; zoomPlano.todo = () => d3.zoomIdentity.translate(0, Math.min(0, Math.max(Hh - altura, Hh / 2 - px({lon: 0, lat: 39.4702})[1])));
+  const cerca = (ev, radio) => { const [x, y] = d3.pointer(ev, svg.node()); let m = null; pts.forEach((d) => { const [a, b] = vista.apply(d.p), q = Math.hypot(a - x, b - y); if (q <= radio) { radio = q; m = d; } }); return m; };
+  svg.call(zoomPlano).on('dblclick.zoom', null).on('click', (ev) => { const m = cerca(ev, 22); elegido = m ? m.l.nombre : null; marcar(); pintar(); }).on('mousemove', (ev) => svg.style('cursor', cerca(ev, 12) ? 'pointer' : 'grab'));
+  let destino = vista; // se conserva el encuadre salvo que cambie la zona o el ancho
+  if (S.zona !== zonaVista || el.dataset.w !== String(W)) {
+    destino = zoomPlano.todo();
+    if (S.zona && pts.length) { const [x0, x1] = d3.extent(pts, (d) => d.p[0]), [y0, y1] = d3.extent(pts, (d) => d.p[1]), k = Math.max(1, Math.min(7, .78 * Math.min(W / (x1 - x0 + 30), Hh / (y1 - y0 + 30)))); destino = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, Hh / 2 - k * (y0 + y1) / 2).scale(k); }
+    zonaVista = S.zona; el.dataset.w = W;
+  }
+  svg.call(zoomPlano.transform, destino); marcar();
+});
+document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+  if (!zoomPlano) return; const f = +b.dataset.zoom, s = matchMedia('(prefers-reduced-motion: reduce)').matches ? zoomPlano.svg : zoomPlano.svg.transition().duration(220);
+  if (f) s.call(zoomPlano.scaleBy, f); else if (S.zona) { S.zona = ''; refrescar(); } else s.call(zoomPlano.transform, zoomPlano.todo());
+}));
+document.querySelectorAll('[data-arroz]').forEach((b) => b.addEventListener('click', () => { S.cocina = S.cocina === 'Arroces' ? '' : 'Arroces'; refrescar(); }));
+document.querySelectorAll('[data-almuerzo]').forEach((b) => b.addEventListener('click', () => { S.cocina = S.cocina === 'Almuerzos' ? '' : 'Almuerzos'; refrescar(); }));
+document.querySelectorAll('[data-criticos]').forEach((b) => b.addEventListener('click', () => { S.criticos = !S.criticos; b.classList.toggle('on', S.criticos); b.setAttribute('aria-pressed', S.criticos); dash.draw('plano'); }));
+document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => { S.ver = b.dataset.ver; refrescar(); }));
+one('cuenta', 'guia', () => String(lista().length));
+dash.draw('tabla', (el) => {
+  const aviso = (t) => { const tr = E('tr'), td = E('td', '', t); td.colSpan = 5; tr.append(td); el.replaceChildren(tr); };
+  if (!ok('guia')) return dash.data('guia').status === 'error' ? aviso('No se han podido cargar los datos.') : el.replaceChildren();
+  const d = lista(); if (!d.length) return aviso('Ningún local cumple estos filtros.');
+  el.replaceChildren(...d.map((l) => {
+    const tr = E('tr'), a = E('td'); tr.dataset.key = encodeURIComponent(l.nombre); a.append(conArroz(l));
+    if (l.estado !== 'Abierto') a.append(E('span', 'e', l.estado));
+    a.append(E('small', '', [l.cocina, l.direccion].filter(Boolean).join(' · ')));
+    if (l.arroz_ref) a.append(refArroz(l));
+    const x = [l.fuente_cita && 'Precio: ' + l.fuente_cita, l.observacion].filter(Boolean).join('. '); if (x) a.append(E('small', '', x));
+    tr.append(a, E('td', 'h', l.zona), E('td', 'num', l.nota_txt), E('td', 'num h', l.resenas_txt), E('td', 'num', l.coste_txt)); return tr;
+  }));
+});
+[['f-cocina', 'cocina', 'change'], ['f-ver', 'ver', 'change'], ['f-orden', 'orden', 'change'], ['f-buscar', 'q', 'input']].forEach(([id, k, ev]) => document.querySelectorAll('#' + id).forEach((e) => e.addEventListener(ev, () => { S[k] = e.value; refrescar(); })));
+</script>
+
+</div>
+</body>
+</html>
