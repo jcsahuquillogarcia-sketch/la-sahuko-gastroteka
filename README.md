@@ -2,7 +2,7 @@
 
 Guía de restaurantes de Valencia: plano, planes, restaurante del día, dado «¿Dónde comemos hoy?» y el juego EXPERTOS.
 
-Web estática, sin paso de compilación. En Cloudflare Pages: sin framework, sin comando de build y carpeta de salida `/`.
+Web estática, sin paso de compilación. Se publica como Worker de Cloudflare con recursos estáticos (`wrangler.jsonc`); el despliegue es `npx wrangler deploy`.
 
 - `index.html`: la guía.
 - `datos.js`: locales, galardones, tarifas y plano (© colaboradores de OpenStreetMap, ODbL).
